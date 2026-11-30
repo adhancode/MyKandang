@@ -704,7 +704,7 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 
 /* Beranda bergaya katalog mobile */
 .home-page { padding-top: 25px; }
-.home-content { width: min(900px, 100%); margin: 0 auto; }
+.home-content { width: min(1240px, 100%); margin: 0 auto; }
 .home-welcome { display: flex; align-items: center; gap: 12px; }
 .home-greeting { display: block; color: #766b61; font-size: 12px; }
 .home-welcome h1 { max-width: 570px; margin: 5px 0 0; color: #302c29; font-size: clamp(24px, 3vw, 32px); line-height: 1.17; letter-spacing: -.7px; }
@@ -718,12 +718,12 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-filter-button:hover { background: #a9cb63; }
 .home-section { margin-top: 23px; }
 .home-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
-.home-category-heading { width: min(450px, 100%); margin-right: auto; margin-left: auto; }
+.home-category-heading { width: min(650px, 100%); margin-right: auto; margin-left: auto; }
 .home-section-heading h2 { margin: 0; color: #302c29; font-size: 18px; letter-spacing: -.25px; }
 .home-see-all { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: #193f37; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .home-see-all:hover { color: var(--green); }
-.home-category-grid { display: grid; width: min(450px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 auto; }
-.home-category-card { position: relative; min-width: 0; height: auto; aspect-ratio: 381 / 256; overflow: hidden; padding: 0; border: 1.5px solid #78a94a; border-radius: 17px; background: #e9eee1; text-align: left; cursor: pointer; isolation: isolate; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.home-category-grid { display: grid; width: min(650px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 auto; }
+.home-category-card { position: relative; min-width: 0; height: 174px; overflow: hidden; padding: 0; border: 2px solid #527b39; border-radius: 17px; background: #e9eee1; text-align: left; cursor: pointer; isolation: isolate; transition: border-color .2s, transform .2s, box-shadow .2s; }
 .home-category-card:hover,.home-category-card:focus-visible { transform: translateY(-2px); border-color: #193f37; box-shadow: 0 7px 19px rgba(32,53,44,.16); }
 .home-category-card:focus-visible { outline: 3px solid rgba(82,123,57,.3); outline-offset: 2px; }
 .home-category-card > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -740,7 +740,7 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-latest-heading p { margin: 3px 0 0; color: #8a8178; font-size: 9px; }
 .home-animal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .home-animal-card { min-width: 0; overflow: hidden; border: 1px solid #eadfce; border-radius: 28px; background: #fff; }
-.home-animal-image { position: relative; height: 130px; overflow: hidden; padding: 10px 10px 0; background: #fff; cursor: pointer; }
+.home-animal-image { position: relative; height: 174px; overflow: hidden; padding: 10px 10px 0; background: #fff; cursor: pointer; }
 .home-animal-photo { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; border-radius: 25px; background: linear-gradient(135deg,#e8edda,#d2debd); }
 .home-animal-image.unggas .home-animal-photo { background: linear-gradient(135deg,#f8ebd2,#e9d3b1); }
 .home-animal-image.kambing .home-animal-photo,.home-animal-image.domba .home-animal-photo { background: linear-gradient(135deg,#efe9dd,#ddd1bd); }
@@ -772,13 +772,13 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
   .home-section-heading { margin-bottom: 7px; }
   .home-section-heading h2 { font-size: 16px; }
   .home-category-grid { gap: 8px; }
-  .home-category-card { height: auto; border-radius: 14px; }
+  .home-category-card { height: 132px; border-radius: 14px; }
   .home-category-copy { left: 8px; bottom: 8px; }
   .home-category-copy strong { font-size: 10px; }
   .home-category-copy small { padding: 3px 6px; font-size: 8px; }
   .home-animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .home-animal-card { border-radius: 22px; }
-  .home-animal-image { height: 110px; padding: 8px 8px 0; }
+  .home-animal-image { height: 132px; padding: 8px 8px 0; }
   .home-animal-photo { border-radius: 18px; }
   .home-animal-image .save-button { top: 14px; right: 14px; }
   .home-animal-info { padding: 12px 13px 14px; }
@@ -787,8 +787,6 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 @media (max-width: 370px) {
   .home-mascot { width: 52px; height: 52px; }
   .home-welcome h1 { max-width: 235px; font-size: 20px; }
-  .home-category-card { height: auto; }
-  .home-animal-image { height: 98px; }
   .compare-bar { width: calc(100% - 36px); gap: 3px; padding: 4px; }
   .compare-slots { gap: 1px; }
   .compare-slot { width: 26px; height: 28px; }

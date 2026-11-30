@@ -1,3 +1,5 @@
+import { KatalogHewan } from './js/hewan/KatalogHewan.js';
+
 const iconPaths = {
   leaf: '<path d="M20.8 3.2C11.5 3.1 5.3 5.3 4 11c-.9 4 2.4 6.5 5.8 5.7 5.7-1.3 8-7.4 8-10.4-2.7 4.3-6.6 7.4-11.2 9.4M12 20v-4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -23,7 +25,6 @@ const iconPaths = {
 };
 const icon = (name, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.leaf}</svg>`;
 
-let animals = [];
 let adminAnimals = [];
 let categories = [];
 const catalogOrder = [
@@ -36,6 +37,11 @@ const orderCatalog = rows => [...rows].sort((a, b) => {
   const second = catalogOrderIndex.get(b.name.toLocaleLowerCase('id')) ?? Number.MAX_SAFE_INTEGER;
   return first - second || a.name.localeCompare(b.name, 'id');
 });
+const katalogHewan = new KatalogHewan();
+const homeCategoryGroups = [
+  { name: 'Ruminansia', kinds: ['Sapi','Kambing','Domba'], image: 'assets/hewan/sapi-limousin.jpg' },
+  { name: 'Unggas', kinds: ['Ayam','Bebek'], image: 'assets/hewan/ayam-kampung.jpg' },
+];
 const paymentMethodGroups = [
   { title: 'Transfer Bank', methods: [
     { label: 'BCA (Bank Central Asia)', logo: 'bca' },
@@ -92,10 +98,10 @@ const state = {
 };
 
 const formatPrice = value => Number(value) > 0 ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value).replace('IDR', 'Rp').replace(/\u00a0/g, '') : 'Harga belum diatur';
-const animalById = id => animals.find(item => String(item.id) === String(id));
+const animalById = id => katalogHewan.cariDenganId(id);
 const isSaved = id => state.saved.has(id);
-const animalClass = item => item.category === 'Unggas' || item.kind === 'Ayam' || item.kind === 'Bebek' ? 'unggas' : item.kind === 'Kambing' ? 'kambing' : item.kind === 'Domba' ? 'domba' : '';
-const animalEmoji = item => ({ Sapi: '🐄', Kambing: '🐐', Domba: '🐑', Ayam: '🐓', Bebek: '🦆' }[item.kind] || '🐾');
+const animalClass = item => item?.kelasTampilan ?? (item?.kind === 'Ayam' || item?.kind === 'Bebek' ? 'unggas' : item?.kind === 'Kambing' ? 'kambing' : item?.kind === 'Domba' ? 'domba' : '');
+const animalEmoji = item => item?.ikon ?? ({ Sapi: '🐄', Kambing: '🐐', Domba: '🐑', Ayam: '🐓', Bebek: '🦆' }[item?.kind] || '🐾');
 const currentOrder = () => state.currentOrder || state.orders.find(order => Number(order.id_pesanan) === Number(state.currentOrderId));
 const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
 const API_BASE = isLocalHost && location.port !== '3000' ? 'http://localhost:3000' : '';
@@ -163,7 +169,7 @@ function renderShell() {
   const topbar = document.getElementById('topbar');
   const desktopItems = [navItems[0], { id: 'catalog', label: 'Daftar hewan' }, ...navItems.slice(1), ...(state.user?.role==='staff_admin'?[{id:'admin',label:'Admin'}]:[])];
   topbar.innerHTML = `<div class="topbar-inner">
-    <a class="brand" href="#" data-page="home" aria-label="MyKandang Beranda"><span class="brand-mark"><img src="assets/mykandang-logo-clean.png?v=2" alt="" /></span><span class="brand-word">My<span>Kandang</span></span></a>
+    <a class="brand" href="#" data-page="home" aria-label="MyKandang Beranda"><span class="brand-word">My<span>Kandang</span></span></a>
     <nav class="main-nav" aria-label="Navigasi utama">${desktopItems.map(item => `<button class="nav-link ${(item.id==='catalog' ? state.page==='catalog' : navActive(state.page)===item.id) ? 'active' : ''}" data-page="${item.id}" data-nav-slide="true">${item.label}</button>`).join('')}</nav>
     <div class="top-actions">
       <button class="icon-button" aria-label="Cari hewan" data-action="open-search">${icon('search')}</button>
@@ -218,33 +224,65 @@ function renderOnboarding() {
 }
 
 function renderHome() {
+  const animals = katalogHewan.semua();
   const latest = [...animals].sort((a,b) => Number(b.id)-Number(a.id)).slice(0, 4);
-  return `<section class="page">
-    <div class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow">Pasar Ternak Pilihan Keluarga Indonesia</span>
-        <h1>Temukan ternak sehat,<br /><em>pilihan yang lebih yakin.</em></h1>
-        <p>Jelajahi ternak berdasarkan kategori, kondisi, umur, stok, dan harga yang tercatat.</p>
-        <form class="searchbar" data-form="search"><span>${icon('search')}</span><input name="query" placeholder="Cari sapi, kambing, domba…" aria-label="Cari hewan" /><button class="button" type="submit">Cari hewan</button></form>
-      <div class="hero-notes"><span>${icon('shield',14)} Data hewan tersimpan</span><span>${icon('check',14)} Info kesehatan jelas</span><span>${icon('eye',14)} Ulasan pembeli</span></div>
-      </div>
-    </div>
-    <section class="section">
-      <div class="section-heading"><div><span class="eyebrow">Temukan Kebutuhanmu</span><h2>Jelajahi kategori</h2></div><button class="text-link" data-page="catalog">Lihat semua hewan ${icon('chevron',13)}</button></div>
-      <div class="category-grid">
-        ${categories.map(category => `<button class="category-card" data-category="${escapeHtml(category.nama_kategori)}"><span class="category-icon">${animalEmoji({kind:category.nama_kategori})}</span><span><strong>${escapeHtml(category.nama_kategori)}</strong><small>${escapeHtml(category.deskripsi || 'Lihat hewan tersedia')}</small></span>${icon('chevron',15)}</button>`).join('')}
-      </div>
+  const hour = new Date().getHours();
+  const greeting = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+  const firstName = state.user?.nama?.trim().split(/\s+/)[0];
+  const categoriesMarkup = homeCategoryGroups.map(group => {
+    const count = animals.filter(item => group.kinds.some(kind => kind.toLocaleLowerCase('id') === String(item.kind || '').toLocaleLowerCase('id'))).length;
+    return `<button class="home-category-card" type="button" data-home-category="${group.name}" aria-label="Lihat daftar hewan ${group.name}">
+      <img src="${group.image}" alt="" loading="lazy" />
+      <span class="home-category-shade"></span>
+      <span class="home-category-copy"><strong>${group.name}</strong><small>${count} hewan</small></span>
+      <span class="home-category-check" aria-hidden="true">${icon('check',14)}</span>
+    </button>`;
+  }).join('');
+  return `<section class="page home-page"><div class="home-content">
+    <section class="home-welcome" aria-label="Sapaan">
+      <div><span class="home-greeting">Selamat ${greeting}${firstName?`, ${escapeHtml(firstName)}`:''}</span><h1>Mau cari ternak apa hari ini?</h1></div>
+      <img class="home-mascot" src="assets/cow.svg" alt="" />
     </section>
-    <section class="section">
-      <div class="section-heading"><div><span class="eyebrow">Pilihan Terbaru</span><h2>Hewan terbaru</h2><p class="subtle small" style="margin:5px 0 0">Temukan ternak sehat yang baru bergabung.</p></div><button class="text-link" data-page="catalog">Lihat semua ${icon('chevron',13)}</button></div>
-      <div class="animal-grid">${latest.map(item => animalCard(item)).join('')}</div>
+    <form class="home-searchbar" data-form="search">
+      <span class="home-search-icon">${icon('search')}</span>
+      <input name="query" placeholder="Cari hewan atau kata kunci" aria-label="Cari hewan atau kata kunci" />
+      <button class="home-filter-button" type="button" data-action="filters" aria-label="Buka filter">${icon('sliders',17)}</button>
+    </form>
+    <section class="home-section" aria-labelledby="home-category-heading">
+      <div class="home-section-heading"><h2 id="home-category-heading">Kategori</h2><button class="home-see-all" type="button" data-action="home-all">Tampilkan semua</button></div>
+      <div class="home-category-grid">${categoriesMarkup}</div>
     </section>
-    <div class="trust-strip">
-      <div class="trust-item"><span class="trust-icon">${icon('shield')}</span><span><strong>Informasi terstruktur</strong><small>Umur, stok, harga, dan kondisi tersimpan.</small></span></div>
-      <div class="trust-item"><span class="trust-icon">${icon('grid')}</span><span><strong>Bandingkan dengan mudah</strong><small>Pilih hingga 3 ternak berdampingan.</small></span></div>
-      <div class="trust-item"><span class="trust-icon">${icon('message')}</span><span><strong>Riwayat chat</strong><small>Percakapan tersimpan pada akun pengguna.</small></span></div>
+    <section class="home-section" aria-labelledby="home-latest-heading">
+      <div class="home-section-heading home-latest-heading"><div><h2 id="home-latest-heading">Hewan Terbaru</h2><p>${latest.length} hewan baru</p></div><button class="home-see-all" type="button" data-action="home-all">Lihat semua ${icon('arrowRight',13)}</button></div>
+      <div class="home-animal-grid">${latest.map(homeAnimalCard).join('')}</div>
+    </section>
+  </div></section>`;
+}
+
+function formatHomeAge(item) {
+  if (item.ageMonths == null) return 'Umur belum dicantumkan';
+  const months = Number(item.ageMonths);
+  if (months >= 12) return `${Number((months / 12).toFixed(1)).toLocaleString('id-ID')} tahun`;
+  return `${months} bulan`;
+}
+
+function homeAnimalCard(item) {
+  const image = item.images?.find(photo=>photo.utama)?.url || item.images?.[0]?.url;
+  const saved = isSaved(item.id);
+  const compared = state.compare.some(id=>String(id)===String(item.id));
+  return `<article class="home-animal-card">
+    <div class="home-animal-image ${animalClass(item)}" data-action="detail" data-id="${item.id}" role="button" tabindex="0" aria-label="Lihat ${escapeHtml(item.name)}">
+      ${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" hidden>${animalEmoji(item)}</span>`:`<span class="animal-emoji">${animalEmoji(item)}</span>`}
+      <button class="save-button ${saved?'saved':''}" data-action="save" data-id="${item.id}" aria-label="${saved?'Hapus dari tersimpan':'Simpan hewan'}">${icon('heart')}</button>
     </div>
-  </section>`;
+    <div class="home-animal-info">
+      <button class="home-animal-name" data-action="detail" data-id="${item.id}">${escapeHtml(item.name)}</button>
+      <small class="home-animal-age">${escapeHtml(formatHomeAge(item))}</small>
+      <strong class="home-animal-price">${formatPrice(item.price)}</strong>
+      <div class="home-animal-meta"><span>${escapeHtml(item.breed||item.kind||'')}</span><span class="home-animal-rating">${item.rating?`★ ${item.rating.toFixed(1)}`:'☆ —'}</span></div>
+      <label class="home-compare"><input type="checkbox" data-action="compare-toggle" data-id="${item.id}" ${compared?'checked':''} /> Bandingkan</label>
+    </div>
+  </article>`;
 }
 
 function animalCard(item) {
@@ -267,9 +305,10 @@ function animalCard(item) {
 
 function getFilteredAnimals() {
   const f = state.filters;
-  let list = animals.filter(item => {
-    const q = state.query.trim().toLocaleLowerCase('id');
-    if (q && ![item.name,item.kind,item.category,item.breed,item.description].join(' ').toLocaleLowerCase('id').includes(q)) return false;
+  const kataKunci = state.query.trim();
+  // Halaman katalog memakai salinan dari KatalogHewan, bukan mengubah daftar privatnya.
+  let list = katalogHewan.semua().filter(item => {
+    if (!item.cocokDenganKataKunci(kataKunci)) return false;
     if (state.category !== 'Semua' && item.category !== state.category) return false;
     if (f.kinds.length && !f.kinds.includes(item.kind)) return false;
     if (f.health.length && !f.health.includes(item.health)) return false;
@@ -327,7 +366,7 @@ function renderSaved() {
   const visible = state.savedTab === 'Tersedia' ? savedList.filter(item => item.stock === 'Tersedia') : state.savedTab === 'Sudah terjual' ? savedList.filter(item => item.stock !== 'Tersedia') : savedList;
   const savedIds=new Set(savedList.map(item=>Number(item.id)));
   const reference=savedList.find(item=>item.stock==='Tersedia')||savedList[0];
-  const similarAnimals=animals.filter(item=>!savedIds.has(Number(item.id))&&item.stock==='Tersedia').sort((a,b)=>{
+  const similarAnimals=katalogHewan.semua().filter(item=>!savedIds.has(Number(item.id))&&item.stock==='Tersedia').sort((a,b)=>{
     const score=item=>(reference?Number(item.category===reference.category)*2+Number(item.kind===reference.kind):0);
     return score(b)-score(a);
   }).slice(0,4);
@@ -369,7 +408,7 @@ function renderDetail() {
     <div><div class="detail-photo ${animalClass(item)}"><span class="photo-tag pill ${item.stock==='Tersedia'?'white':'red'}"><i class="pill-dot"></i> ${escapeHtml(item.stock)}</span>${image?`<img class="detail-image" src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" hidden>${animalEmoji(item)}</span>`:`<span class="animal-emoji">${animalEmoji(item)}</span>`}</div>
       <div class="section" style="margin-top:22px"><div class="section-heading"><div><span class="eyebrow">Tabel Data Hewan</span><h2>Data hewan</h2></div></div><div class="spec-grid"><div class="spec-card"><span>Jenis</span><strong>${escapeHtml(item.kind||'—')}</strong></div><div class="spec-card"><span>Ras</span><strong>${escapeHtml(item.breed||'—')}</strong></div><div class="spec-card"><span>Umur</span><strong>${escapeHtml(item.age)}</strong></div><div class="spec-card"><span>Berat</span><strong>${item.weight==null?'—':`${item.weight} kg`}</strong></div><div class="spec-card"><span>Jenis kelamin</span><strong>${escapeHtml(item.gender||'—')}</strong></div><div class="spec-card"><span>Stok</span><strong>${item.stockCount} ekor</strong></div></div><div class="health-note"><strong>${icon('shield',14)} Kondisi kesehatan</strong>${escapeHtml(item.health)}${item.description?`<br />${escapeHtml(item.description)}`:''}</div></div>
     </div><div class="detail-summary"><span class="pill">${escapeHtml(item.category)}</span><h1>${escapeHtml(item.name)} ${escapeHtml(item.gender||'')}</h1><div class="detail-meta">${item.rating?`<span class="compare-rating">★</span><strong>${item.rating.toFixed(1)}</strong><span class="muted">${item.reviews} ulasan</span>`:'<span class="muted">Belum ada ulasan</span>'}</div><div class="detail-price">${formatPrice(item.price)} <small class="muted" style="font:500 11px 'DM Sans'">/ ekor</small></div><p class="subtle small">Detail hewan, kondisi kesehatan, dan ulasan pembeli.</p><div class="detail-divider"></div><div class="detail-actions"><button class="button" data-action="checkout" data-id="${item.id}" ${item.stock==='Tersedia'?'':'disabled'}>${item.stock==='Tersedia'?'Pesan hewan':item.stock==='Terjual'?'Sudah terjual':'Stok habis'} ${icon('arrowRight',15)}</button><button class="button button-secondary" data-action="add-cart" data-id="${item.id}" ${item.stock==='Tersedia'?'':'disabled'}>${icon('package')} Keranjang</button><button class="icon-button ${isSaved(item.id)?'saved':''}" data-action="save" data-id="${item.id}" aria-label="Simpan ke wishlist">${icon('heart')}</button></div>${state.user?.role==='staff_admin'?'':`<button class="text-link" data-action="chat" data-chat-context="animal">Chat MyKandang ${icon('chevron',12)}</button>`}</div>
-    </div><section class="section"><div class="section-heading"><div><span class="eyebrow">Tabel Ulasan</span><h2>Ulasan pembeli</h2></div><span class="muted small">${state.animalReviews.length} ulasan</span></div>${state.animalReviews.length ? `<div class="review-list">${state.animalReviews.map(review=>`<article class="panel review-entry"><div class="panel-head"><strong>${escapeHtml(review.nama_pengguna)}</strong><span class="stars">${'★'.repeat(Number(review.rating))}${'☆'.repeat(5-Number(review.rating))}</span></div><p>${escapeHtml(review.komentar||'Tanpa komentar')}</p><small class="muted">${new Date(review.tanggal).toLocaleDateString('id-ID')}</small></article>`).join('')}</div>` : '<p class="subtle">Belum ada ulasan untuk hewan ini.</p>'}</section><section class="section"><div class="section-heading"><div><span class="eyebrow">Data Katalog</span><h2>Hewan lainnya</h2></div><button class="text-link" data-page="catalog">Lihat katalog</button></div><div class="animal-grid">${animals.filter(a=>a.id!==item.id).slice(0,4).map(animalCard).join('')}</div></section></section>`;
+    </div><section class="section"><div class="section-heading"><div><span class="eyebrow">Tabel Ulasan</span><h2>Ulasan pembeli</h2></div><span class="muted small">${state.animalReviews.length} ulasan</span></div>${state.animalReviews.length ? `<div class="review-list">${state.animalReviews.map(review=>`<article class="panel review-entry"><div class="panel-head"><strong>${escapeHtml(review.nama_pengguna)}</strong><span class="stars">${'★'.repeat(Number(review.rating))}${'☆'.repeat(5-Number(review.rating))}</span></div><p>${escapeHtml(review.komentar||'Tanpa komentar')}</p><small class="muted">${new Date(review.tanggal).toLocaleDateString('id-ID')}</small></article>`).join('')}</div>` : '<p class="subtle">Belum ada ulasan untuk hewan ini.</p>'}</section><section class="section"><div class="section-heading"><div><span class="eyebrow">Data Katalog</span><h2>Hewan lainnya</h2></div><button class="text-link" data-page="catalog">Lihat katalog</button></div><div class="animal-grid">${katalogHewan.semua().filter(a=>a.id!==item.id).slice(0,4).map(animalCard).join('')}</div></section></section>`;
 }
 
 function renderCompare() {
@@ -472,7 +511,7 @@ async function loadAdmin() {
   const [ordersResult, usersResult, chatsResult] = await Promise.allSettled([
     api('/admin/pesanan'), api('/admin/pengguna'), api('/admin/chat'),
   ]);
-  state.adminSummary=summary;adminAnimals=productRows;animals=orderCatalog(productRows);categories=categoryRows;
+  state.adminSummary=summary;adminAnimals=productRows;katalogHewan.gantiData(productRows,orderCatalog);categories=categoryRows;
   if(ordersResult.status==='fulfilled')state.adminOrders=ordersResult.value;
   if(usersResult.status==='fulfilled')state.adminUsers=usersResult.value;
   if(chatsResult.status==='fulfilled')state.adminChats=chatsResult.value;
@@ -548,8 +587,8 @@ function renderCompareBar() {
 
 function renderFiltersModal() {
   const f = state.filters;
-  const kinds=[...new Set(animals.map(item=>item.kind).filter(Boolean))];
-  const healthOptions=[...new Set(animals.map(item=>item.health).filter(Boolean))];
+  const kinds=[...new Set(katalogHewan.semua().map(item=>item.kind).filter(Boolean))];
+  const healthOptions=[...new Set(katalogHewan.semua().map(item=>item.health).filter(Boolean))];
   openModal('Filter hewan', 'Atur preferensi berdasarkan data hewan.', `<div class="filter-section"><h3>Jenis hewan</h3><div class="chip-options">${kinds.map(x=>filterChip(x,f.kinds.includes(x),'kind')).join('')}</div></div>
     <div class="filter-section"><h3>Rentang harga</h3><div class="form-row"><div><label class="form-label" for="price-min">Minimum</label><input class="field" id="price-min" type="number" min="0" placeholder="Rp 0" value="${f.min}" data-filter-input="min" /></div><div><label class="form-label" for="price-max">Maksimum</label><input class="field" id="price-max" type="number" min="0" placeholder="Bebas" value="${f.max}" data-filter-input="max" /></div></div></div>
     <div class="filter-section"><h3>Umur</h3><div class="chip-options">${[['under1','< 1 tahun'],['1to2','1–2 tahun'],['over2','> 2 tahun']].map(([v,l])=>filterChip(l,f.age===v,'age',v)).join('')}</div></div>
@@ -642,8 +681,9 @@ async function refreshPrivateData() {
 
 async function loadApp() {
   try {
-    [categories, animals] = await Promise.all([api('/kategori'), api('/hewan')]);
-    animals = orderCatalog(animals);
+    const [categoryRows, animalRows] = await Promise.all([api('/kategori'), api('/hewan')]);
+    categories = categoryRows;
+    katalogHewan.gantiData(animalRows,orderCatalog);
     if (state.token) {
       try { await refreshPrivateData(); }
       catch { state.token=''; state.user=null; state.profile=null; sessionStorage.removeItem('mykandang-token'); }
@@ -880,6 +920,7 @@ document.addEventListener('click', async event => {
   const target=event.target.closest('[data-action]');
   if (!target) return;
   const {action,id,value}=target.dataset;
+  if (action==='home-all') { state.homeCategory=''; state.category='Semua'; setPage('catalog'); return; }
   if (action==='backdrop' && event.target===target) { closeModal(); return; }
   if (action==='close-modal') { closeModal(); return; }
   if (action==='auth') { openAuthModal(); return; }
@@ -1176,7 +1217,7 @@ document.addEventListener('submit', async event => {
     catch {
       try {
         const productRows=await api('/hewan');
-        adminAnimals=productRows;animals=orderCatalog(productRows);
+        adminAnimals=productRows;katalogHewan.gantiData(productRows,orderCatalog);
         if(state.adminSummary)state.adminSummary={...state.adminSummary,jumlah_hewan:productRows.length};
       } catch { refreshWarning=true; }
     }
@@ -1203,6 +1244,16 @@ document.addEventListener('keydown', event => {
 });
 
 document.addEventListener('click', event => {
+  const homeCategory=event.target.closest('[data-home-category]');
+  if (homeCategory) {
+    const group=homeCategoryGroups.find(item=>item.name===homeCategory.dataset.homeCategory);
+    if (!group) return;
+    state.category='Semua';
+    state.query='';
+    state.filters={ kinds:[...group.kinds], health:[], min:'', max:'', age:'', gender:'', availability:'' };
+    setPage('catalog');
+    return;
+  }
   const category=event.target.closest('[data-category]');
   if (category) { state.category=category.dataset.category; state.filters.kinds=[]; setPage('catalog'); }
 });

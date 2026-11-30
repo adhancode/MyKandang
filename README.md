@@ -53,6 +53,10 @@ Endpoint upload foto hewan menyimpan berkas ke Supabase Storage, bukan ke filesy
 
 Skema tambahan untuk alamat, jadwal serah-terima, dan notifikasi tersedia di bagian `APP FEATURE SCHEMA` pada `my_kandang.sql`; backend mengambil bagian tersebut saat memerlukan migrasi fitur. Biaya kurir tidak termasuk dalam total pesanan. Kolom umur pada SQL hanya bertipe angka; aplikasi menganggap nilainya dalam bulan sesuai data contoh proyek.
 
+## Overriding
+
+Kelas `HewanUnggas` dan `HewanRuminansia` mengoverride method `kataKunciPencarianTambahan` dari kelas `Hewan`. Karena pencarian katalog memakai method pencarian milik kelas dasar, kata “unggas” dan “ruminansia” kini juga menemukan hewan dari kelompok tersebut. Kedua kelas turunan juga mengoverride getter `kelasTampilan` dan `ikon` untuk menyesuaikan kartu katalog.
+
 ## Akun awal
 
 Password pada SQL contoh berupa nilai placeholder (`hash_password_1`, `hash_admin`), jadi akun contoh belum bisa dipakai untuk login. Daftar akun melalui web. Untuk menjadikannya admin, ubah role akun tersebut di PostgreSQL setelah registrasi:

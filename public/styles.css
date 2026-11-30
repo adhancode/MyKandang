@@ -139,23 +139,23 @@ h3 { font-size: 16px; margin-bottom: 8px; }
 .filter-chip { background: #eef3e4; color: #526a43; padding: 7px 10px; border-radius: 99px; font-size: 10px; font-weight: 700; cursor: pointer; border: 0; }
 .catalog-meta { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 15px; color: var(--muted); font-size: 11px; }
 .animal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
-.animal-card { background: white; border: 1px solid #e8ece3; border-radius: 17px; overflow: hidden; transition: .2s; min-width: 0; }
+.animal-card { background: white; border: 1px solid #e8ece3; border-radius: 28px; overflow: hidden; transition: .2s; min-width: 0; }
 .animal-card:hover { transform: translateY(-3px); box-shadow: 0 13px 35px rgba(32,53,44,.09); border-color: #d8e1cf; }
-.animal-image { height: 174px; width: 100%; position: relative; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: linear-gradient(135deg, #e6edcf, #cad8a4); }
+.animal-image { height: 174px; width: 100%; position: relative; overflow: hidden; padding: 10px 10px 0; cursor: pointer; background: #fff; }
 .animal-image:before, .detail-photo:before { content: ""; position: absolute; width: 155%; height: 74px; left: -18%; bottom: -28px; background: rgba(102,137,71,.43); border-radius: 50% 50% 0 0; transform: rotate(-7deg); }
 .animal-image:after { content: ""; position: absolute; width: 130%; height: 53px; left: -20%; bottom: -35px; background: rgba(82,123,57,.34); border-radius: 50% 50% 0 0; transform: rotate(8deg); }
-.animal-image.unggas { background: linear-gradient(135deg, #f9e9c9, #ecc38d); }
-.animal-image.unggas:before, .animal-image.unggas:after { background: rgba(200,145,75,.3); }
-.animal-image.kambing, .animal-image.domba { background: linear-gradient(135deg, #eee7d8, #d6caaf); }
-.animal-image.kambing:before, .animal-image.kambing:after, .animal-image.domba:before, .animal-image.domba:after { background: rgba(140,121,88,.25); }
+.animal-image:before, .animal-image:after { display: none; }
+.animal-photo-frame { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; border-radius: 25px; background: linear-gradient(135deg,#e6edcf,#cad8a4); }
+.animal-image.unggas .animal-photo-frame { background: linear-gradient(135deg,#f9e9c9,#ecc38d); }
+.animal-image.kambing .animal-photo-frame, .animal-image.domba .animal-photo-frame { background: linear-gradient(135deg,#eee7d8,#d6caaf); }
 .animal-image .animal-emoji { position: relative; z-index: 2; font-size: 77px; filter: drop-shadow(0 10px 6px rgba(48,59,38,.16)); transform: translateY(2px); transition: transform .25s; }
 .animal-emoji-photo { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
 .animal-card:hover .animal-emoji { transform: translateY(-3px) scale(1.04); }
 .image-badge { position: absolute; z-index: 4; left: 11px; top: 11px; }
-.save-button { position: absolute; z-index: 4; right: 10px; top: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); display: grid; place-items: center; cursor: pointer; color: #728077; }
+.save-button { position: absolute; z-index: 4; right: 17px; top: 17px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); display: grid; place-items: center; cursor: pointer; color: #728077; }
 .save-button svg { width: 17px; height: 17px; }
 .save-button.saved { color: #c55a50; }
-.animal-info { padding: 14px 14px 13px; }
+.animal-info { padding: 18px 18px 18px; }
 .animal-title-row { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
 .animal-title { font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer; }
 .animal-title:hover { color: var(--green); }
@@ -164,7 +164,7 @@ h3 { font-size: 16px; margin-bottom: 8px; }
 .animal-meta .divider { width: 3px; height: 3px; border-radius: 50%; background: #a4afa4; }
 .animal-rating { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f1ed; font-size: 10px; color: #6b776d; }
 .animal-rating .stars { color: #d99a46; font-weight: 700; }
-.card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }
+.card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; gap: 8px; }
 .compare-toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: #657268; font-size: 10px; font-weight: 600; }
 .compare-toggle input { accent-color: var(--green); }
 .card-detail-link { font-size: 10px; font-weight: 700; color: var(--green); cursor: pointer; border: 0; background: transparent; padding: 0; }
@@ -231,12 +231,18 @@ h3 { font-size: 16px; margin-bottom: 8px; }
 .compare-value.price { font: 800 15px "Plus Jakarta Sans", sans-serif; color: var(--ink); }
 .compare-rating { color: #d99a46; }
 .compare-note { color: var(--muted); font-size: 11px; margin-top: 12px; }
-.compare-bar { position: fixed; z-index: 18; bottom: 21px; left: 50%; transform: translateX(-50%); width: min(790px, calc(100% - 42px)); background: #233f34; color: white; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-radius: 16px; box-shadow: 0 12px 35px rgba(32,53,44,.25); }
-.compare-bar .selected-mini { display: flex; align-items: center; gap: 9px; font-size: 12px; }
-.compare-mini-icons { display: flex; padding-left: 4px; }
-.compare-mini-icons span { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; margin-left: -4px; background: #e7efd5; border: 2px solid #233f34; font-size: 14px; }
-.compare-bar-actions { display: flex; gap: 8px; align-items: center; }
-.compare-bar .button-secondary { border: 0; min-height: 37px; font-size: 11px; }
+.compare-bar { position: fixed; z-index: 35; bottom: 17px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 42px)); min-height: 56px; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: #2e241f; color: #fff; box-shadow: 0 6px 18px rgba(32,25,21,.2); }
+.compare-slots { display: flex; flex: 0 0 auto; gap: 4px; }
+.compare-slot { position: relative; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 18px; }
+.compare-slot.empty { border: 3px dashed #77675b; background: rgba(255,255,255,.025); }
+.compare-slot-photo { width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: #eadfce; color: #4c3c32; font-size: 17px; }
+.compare-slot-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 38% center; }
+.compare-remove { position: absolute; top: -4px; right: -4px; width: 17px; height: 17px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #30251f; box-shadow: 0 2px 5px rgba(0,0,0,.15); cursor: pointer; }
+.compare-remove svg { width: 9px; height: 9px; }
+.compare-count { display: grid; flex: 1 1 auto; min-width: 68px; color: #fff; font-size: 11px; line-height: 1.15; }
+.compare-bar-button { min-height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 11px; border: 0; border-radius: 999px; background: #fff; color: #6d6056; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.compare-bar-button:hover { background: #f5f0ea; }
+.compare-bar-button svg { width: 14px; height: 14px; }
 
 /* Checkout and order status */
 .checkout-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 23px; align-items: start; }
@@ -481,9 +487,11 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
   .trust-strip { grid-template-columns: 1fr; gap: 8px; margin-top: 26px; }
   .trust-item { padding: 11px 13px; }
   .animal-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  .animal-image { height: 132px; }
+  .animal-image { height: 132px; padding: 8px 8px 0; }
+  .animal-card,.home-animal-card { border-radius: 22px; }
+  .animal-photo-frame { border-radius: 18px; }
   .animal-image .animal-emoji { font-size: 61px; }
-  .animal-info { padding: 10px; }
+  .animal-info { padding: 14px 14px 16px; }
   .animal-title { font-size: 11px; }
   .animal-price { font-size: 13px; margin: 8px 0 4px; }
   .animal-meta { font-size: 9px; gap: 5px; }
@@ -491,7 +499,7 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
   .card-detail-link { font-size: 9px; }
   .image-badge { top: 8px; left: 8px; }
   .image-badge .pill { font-size: 8px; padding: 5px 7px; }
-  .save-button { width: 29px; height: 29px; right: 7px; top: 7px; }
+  .save-button { width: 29px; height: 29px; right: 14px; top: 14px; }
   .save-button svg { width: 15px; }
   .page-header { display: block; margin-bottom: 19px; }
   .page-header h1 { font-size: 27px; }
@@ -521,9 +529,16 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
   .compare-table th:first-child { width: 95px; }
   .compare-animal { min-width: 160px; }
   .compare-emoji { height: 77px; font-size: 42px; }
-  .compare-bar { bottom: 77px; width: calc(100% - 24px); padding: 9px 10px; }
-  .compare-bar .selected-mini { font-size: 10px; }
-  .compare-bar .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+  .compare-bar { bottom: 73px; width: calc(100% - 48px); min-height: 48px; gap: 4px; padding: 5px 6px; }
+  .compare-slots { gap: 2px; }
+  .compare-slot { width: 28px; height: 28px; border-radius: 12px; }
+  .compare-slot.empty { border-width: 2px; }
+  .compare-slot-photo { border-radius: 12px; font-size: 13px; }
+  .compare-remove { top: -4px; right: -4px; width: 14px; height: 14px; }
+  .compare-remove svg { width: 8px; height: 8px; }
+  .compare-count { min-width: 52px; font-size: 8px; }
+  .compare-bar-button { min-height: 34px; gap: 3px; padding: 0 6px; font-size: 9px; }
+  .compare-bar-button svg { width: 12px; height: 12px; }
   .checkout-layout, .status-layout { grid-template-columns: 1fr; gap: 13px; }
   .checkout-layout > .panel { order: -1; }
   .panel { padding: 15px; }
@@ -703,6 +718,7 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-filter-button:hover { background: #a9cb63; }
 .home-section { margin-top: 23px; }
 .home-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.home-category-heading { width: min(450px, 100%); margin-right: auto; margin-left: auto; }
 .home-section-heading h2 { margin: 0; color: #302c29; font-size: 18px; letter-spacing: -.25px; }
 .home-see-all { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: #193f37; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .home-see-all:hover { color: var(--green); }
@@ -723,13 +739,15 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-latest-heading { align-items: end; margin-bottom: 8px; }
 .home-latest-heading p { margin: 3px 0 0; color: #8a8178; font-size: 9px; }
 .home-animal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.home-animal-card { min-width: 0; overflow: hidden; border: 1px solid #eadfce; border-radius: 15px; background: #fff; }
-.home-animal-image { position: relative; height: 120px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg,#e8edda,#d2debd); cursor: pointer; }
-.home-animal-image.unggas { background: linear-gradient(135deg,#f8ebd2,#e9d3b1); }
-.home-animal-image.kambing,.home-animal-image.domba { background: linear-gradient(135deg,#efe9dd,#ddd1bd); }
-.home-animal-image > img { width: 100%; height: 100%; object-fit: cover; }
-.home-animal-image .animal-emoji { font-size: 56px; }
-.home-animal-info { display: grid; gap: 3px; padding: 8px 9px 9px; }
+.home-animal-card { min-width: 0; overflow: hidden; border: 1px solid #eadfce; border-radius: 28px; background: #fff; }
+.home-animal-image { position: relative; height: 130px; overflow: hidden; padding: 10px 10px 0; background: #fff; cursor: pointer; }
+.home-animal-photo { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; border-radius: 25px; background: linear-gradient(135deg,#e8edda,#d2debd); }
+.home-animal-image.unggas .home-animal-photo { background: linear-gradient(135deg,#f8ebd2,#e9d3b1); }
+.home-animal-image.kambing .home-animal-photo,.home-animal-image.domba .home-animal-photo { background: linear-gradient(135deg,#efe9dd,#ddd1bd); }
+.home-animal-photo > img { width: 100%; height: 100%; object-fit: cover; }
+.home-animal-photo .animal-emoji { font-size: 56px; }
+.home-animal-image .save-button { top: 17px; right: 17px; }
+.home-animal-info { display: grid; gap: 7px; padding: 14px 15px 17px; }
 .home-animal-name { overflow: hidden; padding: 0; border: 0; background: transparent; color: #302c29; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; cursor: pointer; }
 .home-animal-name:hover { color: var(--green); }
 .home-animal-age { color: #8a8178; font-size: 9px; }
@@ -737,7 +755,7 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-animal-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 4px; border-top: 1px solid #f1ece4; color: #80766b; font-size: 8px; }
 .home-animal-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-animal-rating { flex: 0 0 auto; color: #d28c24; font-weight: 800; }
-.home-compare { display: inline-flex; align-items: center; gap: 5px; color: #193f37; font-size: 8px; font-weight: 700; cursor: pointer; }
+.home-compare { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; color: #193f37; font-size: 8px; font-weight: 700; cursor: pointer; }
 .home-compare input { width: 12px; height: 12px; margin: 0; accent-color: #193f37; }
 
 @media (max-width: 1050px) {
@@ -759,14 +777,22 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
   .home-category-copy strong { font-size: 10px; }
   .home-category-copy small { padding: 3px 6px; font-size: 8px; }
   .home-animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .home-animal-image { height: 100px; }
-  .home-animal-info { padding: 7px 8px 8px; }
+  .home-animal-card { border-radius: 22px; }
+  .home-animal-image { height: 110px; padding: 8px 8px 0; }
+  .home-animal-photo { border-radius: 18px; }
+  .home-animal-image .save-button { top: 14px; right: 14px; }
+  .home-animal-info { padding: 12px 13px 14px; }
   .home-animal-price { font-size: 11px; }
 }
 @media (max-width: 370px) {
   .home-mascot { width: 52px; height: 52px; }
   .home-welcome h1 { max-width: 235px; font-size: 20px; }
   .home-category-card { height: auto; }
-  .home-animal-image { height: 88px; }
+  .home-animal-image { height: 98px; }
+  .compare-bar { width: calc(100% - 36px); gap: 3px; padding: 4px; }
+  .compare-slots { gap: 1px; }
+  .compare-slot { width: 26px; height: 28px; }
+  .compare-count { min-width: 46px; font-size: 7px; }
+  .compare-bar-button { min-height: 32px; gap: 2px; padding: 0 5px; font-size: 8px; }
 }
 

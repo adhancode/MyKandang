@@ -13,6 +13,7 @@ const iconPaths = {
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   close: '<path d="m18 6-12 12M6 6l12 12"/>',
   sliders: '<path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/>',
+  scale: '<path d="M12 3v18m-7-14h14M5 7 2 15h6L5 7Zm14 0-3 8h6l-3-8ZM8 21h8"/>',
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
   pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
@@ -225,9 +226,9 @@ function renderOnboarding() {
 
 function renderHome() {
   const animals = katalogHewan.semua();
-  const latest = [...animals].sort((a,b) => Number(b.id)-Number(a.id)).slice(0, 4);
+  const latest = [...animals].sort((a,b) => Number(b.id)-Number(a.id)).slice(0, 8);
   const hour = new Date().getHours();
-  const greeting = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+  const greeting = hour < 5 || hour >= 18 ? 'malam' : hour < 11 ? 'pagi' : hour < 15 ? 'siang' : 'sore';
   const firstName = state.user?.nama?.trim().split(/\s+/)[0];
   const categoriesMarkup = homeCategoryGroups.map(group => {
     const count = animals.filter(item => group.kinds.some(kind => kind.toLocaleLowerCase('id') === String(item.kind || '').toLocaleLowerCase('id'))).length;
@@ -249,7 +250,7 @@ function renderHome() {
       <button class="home-filter-button" type="button" data-action="filters" aria-label="Buka filter">${icon('sliders',17)}</button>
     </form>
     <section class="home-section" aria-labelledby="home-category-heading">
-      <div class="home-section-heading"><h2 id="home-category-heading">Kategori</h2><button class="home-see-all" type="button" data-action="home-all">Tampilkan semua</button></div>
+      <div class="home-section-heading home-category-heading"><h2 id="home-category-heading">Kategori</h2><button class="home-see-all" type="button" data-action="home-all">Tampilkan semua</button></div>
       <div class="home-category-grid">${categoriesMarkup}</div>
     </section>
     <section class="home-section" aria-labelledby="home-latest-heading">
@@ -272,7 +273,7 @@ function homeAnimalCard(item) {
   const compared = state.compare.some(id=>String(id)===String(item.id));
   return `<article class="home-animal-card">
     <div class="home-animal-image ${animalClass(item)}" data-action="detail" data-id="${item.id}" role="button" tabindex="0" aria-label="Lihat ${escapeHtml(item.name)}">
-      ${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" hidden>${animalEmoji(item)}</span>`:`<span class="animal-emoji">${animalEmoji(item)}</span>`}
+      <span class="home-animal-photo">${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" hidden>${animalEmoji(item)}</span>`:`<span class="animal-emoji">${animalEmoji(item)}</span>`}</span>
       <button class="save-button ${saved?'saved':''}" data-action="save" data-id="${item.id}" aria-label="${saved?'Hapus dari tersimpan':'Simpan hewan'}">${icon('heart')}</button>
     </div>
     <div class="home-animal-info">
@@ -290,7 +291,7 @@ function animalCard(item) {
   return `<article class="animal-card">
     <div class="animal-image ${typeClass}" data-action="detail" data-id="${item.id}" role="button" tabindex="0" aria-label="Lihat ${escapeHtml(item.name)}">
       <span class="image-badge"><span class="pill ${item.stock==='Tersedia'?'white':'red'}"><i class="pill-dot"></i> ${escapeHtml(item.stock)}</span></span>
-      ${item.images?.length ? `<img class="animal-emoji-photo" src="${escapeHtml(item.images.find(image=>image.utama)?.url || item.images[0].url)}" alt="${escapeHtml(item.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" aria-hidden="true" hidden>${animalEmoji(item)}</span>` : `<span class="animal-emoji" aria-hidden="true">${animalEmoji(item)}</span>`}
+      <span class="animal-photo-frame">${item.images?.length ? `<img class="animal-emoji-photo" src="${escapeHtml(item.images.find(image=>image.utama)?.url || item.images[0].url)}" alt="${escapeHtml(item.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="animal-emoji" aria-hidden="true" hidden>${animalEmoji(item)}</span>` : `<span class="animal-emoji" aria-hidden="true">${animalEmoji(item)}</span>`}</span>
       <button class="save-button ${isSaved(item.id) ? 'saved' : ''}" data-action="save" data-id="${item.id}" aria-label="${isSaved(item.id) ? 'Hapus dari tersimpan' : 'Simpan hewan'}">${icon('heart')}</button>
     </div>
     <div class="animal-info">
@@ -578,10 +579,17 @@ function renderCompareBar() {
   old?.remove();
   if (!state.compare.length || !['home','catalog','saved'].includes(state.page)) return;
   const selected = state.compare.map(animalById).filter(Boolean);
+  const slots = Array.from({length:3},(_,index) => {
+    const item=selected[index];
+    if (!item) return '<span class="compare-slot empty" aria-hidden="true"></span>';
+    const image=item.images?.find(photo=>photo.utama)?.url||item.images?.[0]?.url;
+    return `<span class="compare-slot filled"><span class="compare-slot-photo">${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" />`:animalEmoji(item)}</span><button class="compare-remove" type="button" data-action="remove-compare" data-id="${item.id}" aria-label="Hapus ${escapeHtml(item.name)} dari perbandingan">${icon('close',13)}</button></span>`;
+  }).join('');
   const bar = document.createElement('div');
   bar.id = 'compare-bar';
   bar.className = 'compare-bar';
-  bar.innerHTML = `<div class="selected-mini"><span class="compare-mini-icons">${selected.map(item=>`<span>${animalEmoji(item)}</span>`).join('')}</span><strong>${selected.length} dari 3 dipilih</strong></div><div class="compare-bar-actions"><button class="button button-secondary" data-action="clear-compare">Reset</button><button class="button button-soft" data-page="compare">Bandingkan ${icon('arrowRight',13)}</button></div>`;
+  bar.setAttribute('aria-label','Daftar hewan untuk dibandingkan');
+  bar.innerHTML = `<div class="compare-slots">${slots}</div><strong class="compare-count"><span>${selected.length} dari 3</span><span>dipilih</span></strong><button class="compare-bar-button" type="button" data-page="compare">${icon('scale',21)}<span>Bandingkan</span></button>`;
   document.body.appendChild(bar);
 }
 

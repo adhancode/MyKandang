@@ -157,7 +157,7 @@ h3 { font-size: 16px; margin-bottom: 8px; }
 .save-button.saved { color: #c55a50; }
 .animal-info { display: flex; flex: 1; flex-direction: column; padding: 18px 18px 18px; }
 .animal-title-row { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
-.animal-title { font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer; }
+.animal-title { padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer; }
 .animal-title:hover { color: var(--green); }
 .animal-price { font: 800 16px "Plus Jakarta Sans", sans-serif; margin: 10px 0 5px; color: #263b30; }
 .animal-meta { display: flex; gap: 7px; color: var(--muted); font-size: 10px; align-items: center; flex-wrap: wrap; }
@@ -322,6 +322,18 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
 .review-stars { display: flex; gap: 5px; margin: 12px 0 16px; }
 .star-button { border: 0; background: transparent; color: #d7dcd2; font-size: 30px; padding: 0 2px; cursor: pointer; }
 .star-button.active { color: #e4a346; }
+.review-compose { border: 1px solid #8cba55; border-radius: 16px; padding: 20px; background: #fff; }
+.review-compose-heading h2 { margin: 0 0 7px; color: #302c29; font: 700 18px/1.3 'Plus Jakarta Sans', sans-serif; }
+.review-compose-heading p { margin: 0; color: #796f62; font-size: 12px; line-height: 1.5; }
+.review-compose-animal { margin-top: 12px; color: var(--muted); font-size: 11px; }
+.review-compose-animal strong { color: var(--ink); }
+.review-compose .review-stars { gap: 5px; margin: 8px 0 12px; }
+.review-compose .star-button { color: #f4cb36; font-size: 27px; line-height: 1; }
+.review-compose .star-button:not(.active) { color: #c3c8bc; }
+.review-compose-comment { min-height: 75px; resize: vertical; }
+.review-compose-submit { width: 100%; min-height: 44px; margin-top: 12px; border-radius: 12px; background: #1d4036; font-size: 13px; font-weight: 700; }
+.review-compose-submit:hover { background: #244c3d; }
+@media (max-width: 560px) { .review-compose { padding: 15px; } .review-compose-heading h2 { font-size: 17px; } }
 
 /* Profile */
 .profile-layout { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
@@ -756,19 +768,19 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-filter-button:hover { background: #a9cb63; }
 .home-section { margin-top: 23px; }
 .home-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
-.home-category-heading { width: min(650px, 100%); margin-right: auto; margin-left: auto; }
+.home-category-heading { width: min(720px, 100%); margin-right: auto; margin-left: auto; }
 .home-section-heading h2 { margin: 0; color: #302c29; font-size: 18px; letter-spacing: -.25px; }
 .home-see-all { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: #193f37; font-size: 10px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .home-see-all:hover { color: var(--green); }
-.home-category-grid { display: grid; width: min(650px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 auto; }
-.home-category-card { position: relative; min-width: 0; height: 174px; overflow: hidden; padding: 0; border: 2px solid #527b39; border-radius: 17px; background: #e9eee1; text-align: left; cursor: pointer; isolation: isolate; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.home-category-grid { display: grid; width: min(720px, 100%); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 auto; }
+.home-category-card { position: relative; min-width: 0; height: 192px; overflow: hidden; padding: 0; border: 2px solid #527b39; border-radius: 17px; background: #e9eee1; text-align: left; cursor: pointer; isolation: isolate; transition: border-color .2s, transform .2s, box-shadow .2s; }
 .home-category-card:hover,.home-category-card:focus-visible { transform: translateY(-2px); border-color: #193f37; box-shadow: 0 7px 19px rgba(32,53,44,.16); }
 .home-category-card:focus-visible { outline: 3px solid rgba(82,123,57,.3); outline-offset: 2px; }
 .home-category-card > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .home-category-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg,rgba(22,32,25,.52) 0%,rgba(22,32,25,0) 66%); transition: background .2s; }
 .home-category-copy { position: absolute; left: 10px; bottom: 9px; display: grid; justify-items: start; gap: 4px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
 .home-category-copy strong { font-size: 12px; }
-.home-category-copy small { padding: 3px 7px; border-radius: 99px; background: rgba(239,245,220,.94); color: #526644; font-size: 9px; font-weight: 700; }
+.home-category-copy small { padding: 3px 7px; border-radius: 99px; background: rgba(239,245,220,.94); color: #526644; font-size: 9px; font-weight: 700; text-shadow: none; }
 .home-category-check { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #193f37; color: #fff; opacity: 0; transform: scale(.7); transition: opacity .18s,transform .18s; }
 .home-category-card:hover .home-category-shade,.home-category-card:focus-visible .home-category-shade { background: linear-gradient(100deg,rgba(25,63,55,.78) 0%,rgba(25,63,55,.43) 56%,rgba(25,63,55,.12) 100%); }
 .home-category-card:hover .home-category-copy,.home-category-card:focus-visible .home-category-copy { color: #fff; }
@@ -776,7 +788,7 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-category-card:hover .home-category-check,.home-category-card:focus-visible .home-category-check { opacity: 1; transform: scale(1); }
 .home-latest-heading { align-items: end; margin-bottom: 8px; }
 .home-latest-heading p { margin: 3px 0 0; color: #8a8178; font-size: 9px; }
-.home-animal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.home-animal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
 .home-animal-card { min-width: 0; overflow: hidden; border: 1px solid #eadfce; border-radius: 28px; background: #fff; }
 .home-animal-image { position: relative; height: 174px; overflow: hidden; padding: 10px 10px 0; background: #fff; cursor: pointer; }
 .home-animal-photo { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; border-radius: 25px; background: linear-gradient(135deg,#e8edda,#d2debd); }
@@ -785,15 +797,15 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
 .home-animal-photo > img { width: 100%; height: 100%; object-fit: cover; }
 .home-animal-photo .animal-emoji { font-size: 56px; }
 .home-animal-image .save-button { top: 17px; right: 17px; }
-.home-animal-info { display: grid; gap: 7px; padding: 14px 15px 17px; }
-.home-animal-name { overflow: hidden; padding: 0; border: 0; background: transparent; color: #302c29; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; cursor: pointer; }
+.home-animal-info { display: flex; flex: 1; flex-direction: column; padding: 18px; }
+.home-animal-name { overflow: hidden; padding: 0; border: 0; background: transparent; color: #302c29; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer; }
 .home-animal-name:hover { color: var(--green); }
-.home-animal-age { color: #8a8178; font-size: 9px; }
-.home-animal-price { overflow: hidden; margin-top: 2px; color: #302c29; text-overflow: ellipsis; white-space: nowrap; font: 800 12px "Plus Jakarta Sans", sans-serif; }
-.home-animal-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 4px; border-top: 1px solid #f1ece4; color: #80766b; font-size: 8px; }
+.home-animal-age { margin-top: 3px; color: #8a8178; font-size: 10px; }
+.home-animal-price { overflow: hidden; margin: 10px 0 5px; color: #302c29; text-overflow: ellipsis; white-space: nowrap; font: 800 16px "Plus Jakarta Sans", sans-serif; }
+.home-animal-meta { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1ece4; color: #80766b; font-size: 10px; }
 .home-animal-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-animal-rating { flex: 0 0 auto; color: #d28c24; font-weight: 800; }
-.home-compare { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; color: #193f37; font-size: 8px; font-weight: 700; cursor: pointer; }
+.home-animal-rating { flex: 0 0 auto; color: #d28c24; font-size: 10px; font-weight: 800; }
+.home-compare { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: #193f37; font-size: 10px; font-weight: 700; cursor: pointer; }
 .home-compare input { width: 12px; height: 12px; margin: 0; accent-color: #193f37; }
 
 @media (max-width: 1050px) {
@@ -810,17 +822,20 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
   .home-section-heading { margin-bottom: 7px; }
   .home-section-heading h2 { font-size: 16px; }
   .home-category-grid { gap: 8px; }
-  .home-category-card { height: 132px; border-radius: 14px; }
+  .home-category-card { height: 144px; border-radius: 14px; }
   .home-category-copy { left: 8px; bottom: 8px; }
   .home-category-copy strong { font-size: 10px; }
   .home-category-copy small { padding: 3px 6px; font-size: 8px; }
-  .home-animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .home-animal-card { border-radius: 22px; }
   .home-animal-image { height: 132px; padding: 8px 8px 0; }
   .home-animal-photo { border-radius: 18px; }
   .home-animal-image .save-button { top: 14px; right: 14px; }
-  .home-animal-info { padding: 12px 13px 14px; }
-  .home-animal-price { font-size: 11px; }
+  .home-animal-info { padding: 14px 14px 16px; }
+  .home-animal-name { font-size: 11px; }
+  .home-animal-age,.home-animal-meta { font-size: 9px; }
+  .home-animal-price { margin: 8px 0 4px; font-size: 13px; }
+  .home-animal-rating,.home-compare { font-size: 9px; }
 }
 @media (max-width: 370px) {
   .home-mascot { width: 52px; height: 52px; }
@@ -831,4 +846,28 @@ form[data-form="auth"][data-mode="register"] .auth-submit { margin-top: 15px; }
   .compare-count { min-width: 46px; font-size: 7px; }
   .compare-bar-button { min-height: 32px; gap: 2px; padding: 0 5px; font-size: 8px; }
 }
+
+/* Larger text on the order detail screen shown after payment. */
+.nav-link { font-size: 14px; }
+.page:has(.status-layout) .eyebrow { font-size: 13px; }
+.page:has(.status-layout) .page-header p { font-size: 15px; }
+.page:has(.status-layout) .pill { font-size: 12px; }
+.page:has(.status-layout) .status-banner strong { font-size: 15px; }
+.page:has(.status-layout) .status-banner p { font-size: 12px; line-height: 1.55; }
+.page:has(.status-layout) .panel-head h3 { font-size: 19px; }
+.page:has(.status-layout) .order-address-summary strong { font-size: 13px; }
+.page:has(.status-layout) .order-address-summary p { font-size: 12px; }
+.page:has(.status-layout) .summary-product strong { font-size: 13px; }
+.page:has(.status-layout) .summary-product small { font-size: 11px; line-height: 1.5; }
+.page:has(.status-layout) .receipt-row { font-size: 12px; }
+.page:has(.status-layout) .receipt-row.total { font-size: 14px; }
+.page:has(.status-layout) .receipt-row.total strong { font-size: 16px; }
+.page:has(.status-layout) .payment-success-note { font-size: 13px; }
+.page:has(.status-layout) .review-compose { border-color: var(--line); }
+.page:has(.status-layout) .review-compose-heading h2 { font-size: 19px; }
+.page:has(.status-layout) .review-compose-heading p { font-size: 13px; line-height: 1.55; }
+.page:has(.status-layout) .review-compose-animal { font-size: 12px; }
+.page:has(.status-layout) .review-compose .form-label { font-size: 12px; }
+.page:has(.status-layout) .review-compose-comment { min-height: 94px; font-size: 13px; }
+.page:has(.status-layout) .review-compose-submit { font-size: 13px; }
 

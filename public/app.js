@@ -82,6 +82,8 @@ const state = {
   orders: [],
   cart: [],
   checkoutItems: [],
+  checkoutReturnPage: 'cart',
+  checkoutReturnFrom: 'catalog',
   addresses: [],
   notifications: [],
   unreadNotifications: 0,
@@ -173,12 +175,12 @@ function navActive(page) {
 function renderShell() {
   const topbar = document.getElementById('topbar');
   const desktopItems = [navItems[0], { id: 'catalog', label: 'Daftar hewan' }, ...navItems.slice(1), ...(state.user?.role==='staff_admin'?[{id:'admin',label:'Admin'}]:[])];
+  const activeDesktopPage = state.page === 'admin' ? 'admin' : navActive(state.page);
   topbar.innerHTML = `<div class="topbar-inner">
     <a class="brand" href="#" data-page="home" aria-label="MyKandang Beranda"><span class="brand-word">My<span>Kandang</span></span></a>
-    <nav class="main-nav" aria-label="Navigasi utama">${desktopItems.map(item => `<button class="nav-link ${(item.id==='catalog' ? state.page==='catalog' : navActive(state.page)===item.id) ? 'active' : ''}" data-page="${item.id}" data-nav-slide="true">${item.label}</button>`).join('')}</nav>
+    <nav class="main-nav" aria-label="Navigasi utama">${desktopItems.map(item => `<button class="nav-link ${activeDesktopPage===item.id ? 'active' : ''}" data-page="${item.id}" data-nav-slide="true">${item.label}</button>`).join('')}</nav>
     <div class="top-actions">
       <button class="icon-button" aria-label="Cari hewan" data-action="open-search">${icon('search')}</button>
-      <button class="icon-button" aria-label="Bandingkan hewan" data-page="compare">${icon('grid')}${state.compare.length ? `<span class="bag-count">${state.compare.length}</span>` : ''}</button>
       <button class="icon-button" aria-label="Keranjang" data-page="cart">${icon('package')}${state.cart.length ? `<span class="bag-count">${state.cart.length}</span>` : ''}</button>
       <button class="icon-button" aria-label="Chat MyKandang" title="Chat MyKandang" data-action="chat">${icon('message')}</button>
       ${state.user ? `<button class="icon-button" aria-label="Notifikasi" title="Notifikasi" data-page="notifications">${icon('bell')}${state.unreadNotifications ? `<span class="bag-count">${state.unreadNotifications}</span>` : ''}</button>` : ''}
@@ -214,6 +216,12 @@ function render({ slideDirection = 0 } = {}) {
     admin: renderAdmin,
   };
   main.innerHTML = (pages[state.page] || renderHome)();
+  const checkoutButton=main.querySelector('[data-cart-checkout]');
+  checkoutButton?.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    checkoutCart();
+  });
   const pageElement = slideDirection ? main.querySelector('.page') : null;
   if (pageElement) pageElement.classList.add(slideDirection > 0 ? 'page-slide-from-right' : 'page-slide-from-left');
   renderCompareBar();
@@ -401,7 +409,7 @@ function renderCart() {
   if (!state.user) return `<section class="page">${authRequired('Masuk untuk menggunakan keranjang')}</section>`;
   const total = state.cart.reduce((sum,item)=>sum+item.price*item.jumlah,0);
   return `<section class="page"><div class="page-header"><div><span class="eyebrow">Keranjang Belanja</span><h1>Keranjang</h1><p>Periksa hewan dan jumlah sebelum membuat pesanan.</p></div></div>
-    ${state.cart.length ? `<div class="checkout-layout"><div class="order-list">${state.cart.map(item=>`<article class="order-card"><div class="order-thumb">${animalEmoji(item)}</div><div class="order-main"><h3>${escapeHtml(item.name)}</h3><p>${item.kind} · ${item.age} · ${item.stock}</p><div class="order-price">${formatPrice(item.price)}</div></div><div class="order-actions"><label class="small">Jumlah <input class="field" type="number" min="1" max="${item.stockCount}" value="${item.jumlah}" data-cart-quantity="${item.id}" style="width:70px;min-height:34px;padding:5px" /></label><button class="button-ghost" data-action="remove-cart" data-id="${item.id}">Hapus</button></div></article>`).join('')}</div><aside class="panel"><div class="panel-head"><h3>Ringkasan</h3></div><div class="summary-line"><span>${state.cart.length} jenis hewan</span><strong>${formatPrice(total)}</strong></div><div class="detail-divider"></div><button class="button button-block" data-action="checkout-cart">Lanjut ke pesanan ${icon('arrowRight',14)}</button></aside></div>` : `<div class="empty-state"><div class="empty-illustration">🛒</div><h3>Keranjang masih kosong</h3><p>Tambahkan hewan yang ingin kamu pesan.</p><button class="button" data-page="catalog">Cari hewan</button></div>`}
+    ${state.cart.length ? `<div class="checkout-layout"><div class="order-list">${state.cart.map(item=>`<article class="order-card"><div class="order-thumb">${animalEmoji(item)}</div><div class="order-main"><h3>${escapeHtml(item.name)}</h3><p>${item.kind} · ${item.age} · ${item.stock}</p><div class="order-price">${formatPrice(item.price)}</div></div><div class="order-actions"><label class="small">Jumlah <input class="field" type="number" min="1" max="${item.stockCount}" value="${item.jumlah}" data-cart-quantity="${item.id}" style="width:70px;min-height:34px;padding:5px" /></label><button class="button-ghost" data-action="remove-cart" data-id="${item.id}">Hapus</button></div></article>`).join('')}</div><aside class="panel"><div class="panel-head"><h3>Ringkasan</h3></div><div class="summary-line"><span>${state.cart.length} jenis hewan</span><strong>${formatPrice(total)}</strong></div><div class="detail-divider"></div><button type="button" class="button button-block" data-cart-checkout>Lanjut ke pesanan ${icon('arrowRight',14)}</button></aside></div>` : `<div class="empty-state"><div class="empty-illustration">🛒</div><h3>Keranjang masih kosong</h3><p>Tambahkan hewan yang ingin kamu pesan.</p><button class="button" data-page="catalog">Cari hewan</button></div>`}
   </section>`;
 }
 
@@ -426,8 +434,15 @@ function renderCompare() {
 
 function renderCheckout() {
   if (!state.user) return `<section class="page">${authRequired('Masuk untuk membuat pesanan')}</section>`;
-  const items = state.checkoutItems.map(line=>({ ...animalById(line.id_hewan), jumlah:line.kuantitas })).filter(item=>item.id);
+  const items = state.checkoutItems.map(line=>{
+    const id=Number(line.id_hewan);
+    const animal=animalById(id)||state.cart.find(item=>Number(item.id??item.id_hewan)===id);
+    return animal?{...animal,id:animal.id??id,jumlah:line.kuantitas}:null;
+  }).filter(Boolean);
   if (!items.length) return renderCart();
+  const returnToAnimal=state.checkoutReturnPage==='detail';
+  const backPage=returnToAnimal?'detail':'cart';
+  const backLabel=returnToAnimal?`Kembali ke ${state.checkoutReturnFrom==='saved'?'wishlist':state.checkoutReturnFrom==='home'?'beranda':'daftar hewan'}`:'Kembali ke keranjang';
   const method = state.checkout.method || 'Kirim Kurir';
   const subtotal=items.reduce((sum,item)=>sum+item.price*item.jumlah,0);
   const total=subtotal;
@@ -435,11 +450,11 @@ function renderCheckout() {
   const paymentOptions=paymentMethodGroups.map(group=>`<div class="payment-method-group"><h4>${group.title}</h4><div class="payment-method-grid">${group.methods.map(paymentMethod=>`<label class="choice-card payment-method-card ${selectedPaymentMethod===paymentMethod.label?'selected':''}"><input type="radio" name="paymentMethod" value="${escapeHtml(paymentMethod.label)}" data-change="payment-method" ${selectedPaymentMethod===paymentMethod.label?'checked':''}/><span class="payment-method-logo"><img src="/assets/payments/${paymentMethod.logo}.svg" alt="" loading="lazy" decoding="async" /></span><span class="choice-copy"><strong>${escapeHtml(paymentMethod.label)}</strong></span></label>`).join('')}</div></div>`).join('');
   const addressId=String(state.checkout.id_alamat||'');
   const selectedAddress=state.addresses.find(address=>String(address.id_alamat)===addressId);
-  return `<section class="page"><button class="back-link" data-page="cart">${icon('arrow')} Kembali ke keranjang</button><div class="page-header"><div><span class="eyebrow">Tabel Pesanan</span><h1>Konfirmasi pesanan</h1><p>Periksa detail pesanan sebelum melanjutkan.</p></div></div>
+  return `<section class="page"><button class="back-link" data-page="${backPage}" ${returnToAnimal?`data-id="${state.currentAnimalId}"`:''}>${icon('arrow')} ${backLabel}</button><div class="page-header"><div><span class="eyebrow">Tabel Pesanan</span><h1>Konfirmasi pesanan</h1><p>Periksa detail pesanan sebelum melanjutkan.</p></div></div>
   <div class="checkout-layout"><div class="checkout-stack"><section class="panel"><div class="panel-head"><h3>Metode serah terima</h3></div><div class="radio-list">
     <label class="choice-card ${method==='Kirim Kurir'?'selected':''}"><input type="radio" name="method" value="Kirim Kurir" data-change="method" ${method==='Kirim Kurir'?'checked':''}/><span class="choice-icon">🚚</span><span class="choice-copy"><strong>Kirim kurir</strong><small>Alamat diambil dari data pengguna.</small></span></label>
     <label class="choice-card ${method==='Ambil di Kandang'?'selected':''}"><input type="radio" name="method" value="Ambil di Kandang" data-change="method" ${method==='Ambil di Kandang'?'checked':''}/><span class="choice-icon">📍</span><span class="choice-copy"><strong>Ambil di kandang</strong><small>Atur pengambilan langsung.</small></span></label></div>
-    ${method==='Kirim Kurir'?`<div class="field-group"><label class="form-label" for="checkout-address">Alamat pengiriman</label>${state.addresses.length?`<select class="field" id="checkout-address" data-change="checkout-address"><option value="">Masukkan alamat lain</option>${state.addresses.map(address=>`<option value="${address.id_alamat}" ${addressId===String(address.id_alamat)?'selected':''}>${escapeHtml(address.label)}${address.utama?' · Utama':''}</option>`).join('')}</select>${selectedAddress?`<div class="selected-address"><strong>${escapeHtml(selectedAddress.nama_penerima)}${selectedAddress.no_telepon?` · ${escapeHtml(selectedAddress.no_telepon)}`:''}</strong><p>${escapeHtml(selectedAddress.alamat)}</p></div>`:`<textarea class="field" id="order-address" maxlength="255" required placeholder="Alamat lengkap penerima">${escapeHtml(state.checkout.address||'')}</textarea>`}<button class="text-link" type="button" data-action="address-add-checkout">Tambah alamat tersimpan ${icon('chevron',12)}</button>`:`<textarea class="field" id="order-address" maxlength="255" required>${escapeHtml(state.checkout.address||state.profile?.alamat||'')}</textarea><button class="text-link" type="button" data-action="address-add-checkout">Simpan alamat untuk berikutnya ${icon('chevron',12)}</button>`}</div>`:''}
+    ${method==='Kirim Kurir'?`<div class="field-group"><label class="form-label" for="checkout-address">Alamat pengiriman</label>${state.addresses.length?`<select class="field" id="checkout-address" data-change="checkout-address"><option value="">Masukkan alamat lain</option>${state.addresses.map(address=>`<option value="${address.id_alamat}" ${addressId===String(address.id_alamat)?'selected':''}>${escapeHtml(address.label)}${address.utama?' · Utama':''}</option>`).join('')}</select>${selectedAddress?`<div class="selected-address"><strong>${escapeHtml(selectedAddress.nama_penerima)}${selectedAddress.no_telepon?` · ${escapeHtml(selectedAddress.no_telepon)}`:''}</strong><p>${escapeHtml(selectedAddress.alamat)}</p></div>`:`<textarea class="field" id="order-address" maxlength="255" required placeholder="Alamat lengkap penerima">${escapeHtml(state.checkout.address||'')}</textarea>`}<button class="text-link" type="button" data-action="address-add-checkout">Tambah alamat tersimpan ${icon('chevron',12)}</button>`:`<textarea class="field" id="order-address" maxlength="255" required placeholder="Alamat lengkap penerima">${escapeHtml(state.checkout.address||state.profile?.alamat||'')}</textarea><button class="text-link" type="button" data-action="address-add-checkout">Simpan alamat untuk berikutnya ${icon('chevron',12)}</button>`}</div>`:''}
     <div class="field-group"><label class="form-label" for="handoff-schedule">Jadwal serah-terima</label><input class="field" id="handoff-schedule" type="datetime-local" min="${minimumHandoffLocal()}" value="${escapeHtml(state.checkout.schedule||suggestedHandoffLocal())}" required /><small class="muted">Pilih waktu minimal satu jam dari sekarang.</small></div>
   </section><section class="panel"><div class="panel-head"><h3>Pembayaran</h3></div><div class="payment-method-groups">${paymentOptions}</div><p class="subtle small" style="margin:12px 0 0">Status pembayaran terdeteksi otomatis setelah pesanan dibuat.</p></section></div>
   <aside class="panel"><div class="panel-head"><h3>Ringkasan pesanan</h3></div>${items.map(item=>`<div class="summary-product"><div class="summary-thumb">${animalEmoji(item)}</div><span><strong>${escapeHtml(item.name)}</strong><small>${item.jumlah} ekor × ${formatPrice(item.price)}</small></span></div>`).join('')}<div class="summary-lines"><div class="summary-line"><span>Subtotal</span><strong>${formatPrice(subtotal)}</strong></div></div><div class="summary-total"><span>Total</span><strong>${formatPrice(total)}</strong></div>${method==='Kirim Kurir'?'<p class="subtle small">Biaya kurir tidak termasuk dalam total pesanan.</p>':''}<button class="button button-block" style="margin-top:16px" data-action="place-order">Buat pesanan &amp; deteksi bayar ${icon('arrowRight',14)}</button></aside></div></section>`;
@@ -836,6 +851,8 @@ function renderProfileEditModal() {
 function startCheckout(id) {
   if (!state.user) { state.pendingAuthAction={type:'checkout',id:Number(id)};openAuthModal();return; }
   state.checkoutItems=[{id_hewan:Number(id),kuantitas:1}];
+  state.checkoutReturnPage='detail';
+  state.checkoutReturnFrom=state.fromPage||'catalog';
   const primary=state.addresses.find(address=>address.utama)||state.addresses[0];
   state.checkout={method:'Kirim Kurir',address:primary?.alamat||state.profile?.alamat||'',id_alamat:primary?.id_alamat||'',schedule:suggestedHandoffLocal(),paymentMethod:paymentMethods[0]};
   setPage('checkout');
@@ -843,7 +860,13 @@ function startCheckout(id) {
 
 function checkoutCart() {
   if (!state.user) { state.pendingAuthAction={type:'checkout-cart'};openAuthModal();return; }
-  state.checkoutItems=state.cart.map(item=>({id_hewan:Number(item.id),kuantitas:Number(item.jumlah)}));
+  const items=state.cart.map(item=>({
+    id_hewan:Number(item.id??item.id_hewan),
+    kuantitas:Number(item.jumlah??item.kuantitas??1),
+  })).filter(item=>Number.isInteger(item.id_hewan)&&item.id_hewan>0&&Number.isInteger(item.kuantitas)&&item.kuantitas>0);
+  if(!items.length){showToast('Keranjang belum memiliki hewan yang dapat dipesan.');return;}
+  state.checkoutItems=items;
+  state.checkoutReturnPage='cart';
   const primary=state.addresses.find(address=>address.utama)||state.addresses[0];
   state.checkout={method:'Kirim Kurir',address:primary?.alamat||state.profile?.alamat||'',id_alamat:primary?.id_alamat||'',schedule:suggestedHandoffLocal(),paymentMethod:paymentMethods[0]};
   setPage('checkout');
@@ -928,7 +951,7 @@ document.addEventListener('click', async event => {
     event.preventDefault();
     const page=pageTarget.dataset.page, id=pageTarget.dataset.id;
     if (page==='detail') {
-      state.fromPage=state.page==='saved'?'saved':state.page==='home'?'home':'catalog';
+      state.fromPage=state.page==='checkout'&&state.checkoutReturnPage==='detail'?state.checkoutReturnFrom:state.page==='saved'?'saved':state.page==='home'?'home':'catalog';
       if(id){try{state.animalReviews=await api(`/hewan/${id}/ulasan`);}catch{state.animalReviews=[];}}
     }
     if (page==='order-detail' && id) {
@@ -1082,7 +1105,6 @@ document.addEventListener('click', async event => {
   if (action==='clear-compare') { state.compare=[]; render(); return; }
   if (action==='remove-compare') { state.compare=state.compare.filter(x=>Number(x)!==Number(id)); render(); return; }
   if (action==='checkout') { startCheckout(id); return; }
-  if (action==='checkout-cart') { checkoutCart(); return; }
   if (action==='add-cart') { await addToCart(id); return; }
   if (action==='remove-cart') { await removeFromCart(id); return; }
   if (action==='chat') {

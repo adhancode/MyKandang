@@ -18,6 +18,9 @@ const iconPaths = {
   pin: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+  helpCircle: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2.2-2.4 4M12 17.5h.01"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  logOut: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
   message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
   edit: '<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -136,7 +139,7 @@ const primaryNavOrder = ['home', 'catalog', 'saved', 'orders', 'profile'];
 
 function primaryNavSlideDirection(fromPage, toPage) {
   const pageAliases = {
-    addresses: 'profile', notifications: 'profile', messages: 'profile', admin: 'profile',
+    addresses: 'profile', notifications: 'profile', messages: 'profile', admin: 'profile', security: 'profile', help: 'profile', privacy: 'profile',
     cart: 'orders', checkout: 'orders', 'order-detail': 'orders', review: 'orders',
     compare: 'home', detail: 'home', onboarding: 'home',
   };
@@ -163,6 +166,7 @@ function navActive(page) {
   if (page === 'catalog') return 'catalog';
   if (['detail','compare'].includes(page)) return 'home';
   if (page === 'checkout' || page === 'order-detail' || page === 'review') return 'orders';
+  if (['addresses','notifications','messages','admin','security','help','privacy'].includes(page)) return 'profile';
   return page;
 }
 
@@ -201,6 +205,7 @@ function render({ slideDirection = 0 } = {}) {
     addresses: renderAddresses,
     notifications: renderNotifications,
     messages: renderMessages,
+    privacy: renderPrivacy,
     detail: renderDetail,
     compare: renderCompare,
     checkout: renderCheckout,
@@ -372,7 +377,7 @@ function renderSaved() {
     return score(b)-score(a);
   }).slice(0,4);
   return `<section class="page">
-    <div class="saved-head"><div><span class="eyebrow">Koleksi Pilihanmu</span><h1>Hewan tersimpan</h1><p class="subtle" style="margin:5px 0 0">Simpan ternak menarik dan lihat lagi kapan saja.</p></div>
+    <div class="saved-head"><div><span class="eyebrow">Koleksi Pilihanmu</span><h1>Hewan tersimpan</h1><p class="subtle">Simpan ternak menarik dan lihat lagi kapan saja.</p></div>
       <div class="tabs">${['Semua','Tersedia','Sudah terjual'].map(tab => `<button class="tab ${state.savedTab===tab?'active':''}" data-action="saved-tab" data-value="${tab}">${tab}${tab==='Semua' ? ` · ${savedList.length}` : ''}</button>`).join('')}</div>
     </div>
     ${visible.length ? `<div class="animal-grid">${visible.map(animalCard).join('')}</div>` : `<div class="empty-state"><div class="empty-illustration">♡</div><h3>${state.savedTab==='Sudah terjual'?'Belum ada hewan terjual':'Belum ada hewan tersimpan'}</h3><p>Jelajahi daftar hewan dan simpan pilihan yang menarik bagimu.</p><button class="button" data-page="catalog">Jelajahi hewan ${icon('arrowRight',15)}</button></div>`}
@@ -477,7 +482,22 @@ function renderReview() {
 function renderProfile() {
   if (!state.user) return `<section class="page"><div class="empty-state"><div class="empty-illustration">👤</div><h3>Masuk untuk melihat akun</h3><p>Kelola profil dan alamat, pantau pesanan, serta lihat hewan favorit yang kamu simpan.</p><button class="button" data-action="auth">Masuk atau daftar</button></div></section>`;
   const p = state.profile || state.user;
-  return `<section class="page"><div class="page-header"><div><span class="eyebrow">Tabel Pengguna</span><h1>Profil</h1><p>Kelola informasi kontak yang digunakan di akun MyKandang.</p></div></div><section class="panel" style="max-width:760px"><div class="panel-head"><div class="profile-identity"><span class="profile-large-avatar">${escapeHtml((p.nama||'MK').split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase())}</span><span><h3>${escapeHtml(p.nama||'')}</h3><span class="muted small">${escapeHtml(p.email||'')} · ${escapeHtml(p.role||'customer')}</span></span></div><button class="button button-secondary button-small" data-action="edit-profile">${icon('edit',14)} Ubah</button></div><div class="profile-data"><div class="data-item"><span>Nomor handphone</span><strong>${escapeHtml(p.no_telepon || 'Belum dicantumkan')}</strong></div><div class="data-item"><span>Alamat</span><strong>${escapeHtml(state.addresses.find(address=>address.utama)?.alamat || p.alamat || 'Belum dicantumkan')}</strong></div></div><div class="detail-divider"></div><div class="profile-shortcuts"><button class="profile-shortcut" data-page="addresses"><span>${icon('pin')}</span><strong>Alamat tersimpan</strong><small>${state.addresses.length} alamat</small></button><button class="profile-shortcut" data-page="notifications"><span>${icon('bell')}</span><strong>Notifikasi</strong><small>${state.unreadNotifications} belum dibaca</small></button><button class="profile-shortcut" data-page="security"><span>🔒</span><strong>Keamanan akun</strong><small>Ubah kata sandi</small></button></div>${p.role==='staff_admin'?`<div class="detail-divider"></div><button class="button button-secondary button-small" data-page="admin">Buka panel admin ${icon('arrowRight',14)}</button>`:''}<div class="detail-divider"></div><button class="button button-danger button-small" data-action="logout">Keluar dari akun</button></section></section>`;
+  const initials=(p.nama||'MK').split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase();
+  return `<section class="page profile-page">
+    <header class="page-header profile-page-header"><div><span class="eyebrow">Akun Pengguna</span><h1>Profil</h1><p>Kelola akun dan pengaturanmu</p></div></header>
+    <div class="profile-page-content">
+      <section class="profile-account-card"><span class="profile-avatar">${escapeHtml(initials)}</span><div class="profile-account-copy"><strong>${escapeHtml(p.nama||'')}</strong><span>${escapeHtml(p.email||'')}</span><span>${escapeHtml(p.no_telepon||'Nomor telepon belum dicantumkan')}</span></div><button class="profile-edit-button" data-action="edit-profile">Ubah ${icon('chevron',15)}</button></section>
+      <section class="profile-group"><h2>Akun Saya</h2><div class="profile-menu-list"><button class="profile-menu-item" data-page="addresses"><span class="profile-menu-icon">${icon('pin',18)}</span><span class="profile-menu-copy"><strong>Alamat Saya</strong><small>Kelola alamat serah terima</small></span>${icon('chevron',17)}</button></div></section>
+      <section class="profile-group"><h2>Pengaturan & Bantuan</h2><div class="profile-menu-list">
+        <button class="profile-menu-item" data-page="notifications"><span class="profile-menu-icon">${icon('bell',18)}</span><span class="profile-menu-copy"><strong>Notifikasi</strong><small>${state.unreadNotifications ? `${state.unreadNotifications} notifikasi belum dibaca` : 'Pembaruan pesanan dan akun'}</small></span>${icon('chevron',17)}</button>
+        <button class="profile-menu-item" data-page="security"><span class="profile-menu-icon">${icon('shield',18)}</span><span class="profile-menu-copy"><strong>Keamanan Akun</strong><small>Ganti kata sandi akunmu</small></span>${icon('chevron',17)}</button>
+        <button class="profile-menu-item" data-page="help"><span class="profile-menu-icon">${icon('helpCircle',18)}</span><span class="profile-menu-copy"><strong>Pusat Bantuan</strong><small>Panduan dan kontak tim MyKandang</small></span>${icon('chevron',17)}</button>
+        <button class="profile-menu-item" data-page="privacy"><span class="profile-menu-icon">${icon('file',18)}</span><span class="profile-menu-copy"><strong>Kebijakan Privasi</strong><small>Informasi penggunaan data akun</small></span>${icon('chevron',17)}</button>
+      </div></section>
+      ${p.role==='staff_admin'?`<section class="profile-group"><div class="profile-menu-list"><button class="profile-menu-item" data-page="admin"><span class="profile-menu-icon">${icon('grid',18)}</span><span class="profile-menu-copy"><strong>Panel Admin</strong><small>Kelola data MyKandang</small></span>${icon('chevron',17)}</button></div></section>`:''}
+      <button class="profile-logout-button" data-action="logout">${icon('logOut',15)} Keluar</button>
+    </div>
+  </section>`;
 }
 
 function renderSecurity() {
@@ -486,7 +506,11 @@ function renderSecurity() {
 }
 
 function renderHelpPrivacy() {
-  return `<section class="page"><button class="back-link" data-page="profile">${icon('arrow')} Kembali ke profil</button><div class="page-header"><div><span class="eyebrow">Pusat Bantuan</span><h1>Bantuan & privasi</h1><p>Panduan menggunakan MyKandang dan ringkasan pengelolaan data.</p></div></div><div class="checkout-stack" style="max-width:760px"><section class="panel"><h3>Cara menggunakan MyKandang</h3><div class="help-entry"><strong>Mencari dan membandingkan hewan</strong><p class="subtle small">Gunakan kategori, pencarian, dan filter. Tambahkan maksimal tiga hewan ke perbandingan untuk melihat datanya berdampingan.</p></div><div class="help-entry"><strong>Pemesanan dan serah-terima</strong><p class="subtle small">Pilih kurir atau ambil di kandang, lalu atur jadwal serah-terima.</p></div><div class="help-entry"><strong>Privasi dan data akun</strong><p class="subtle small">Data profil dan alamat digunakan untuk mengelola pesanan. Kamu dapat mengubah alamat dan informasi kontak dari halaman Profil.</p></div><button class="button button-secondary" data-action="chat">Hubungi bantuan MyKandang ${icon('message',14)}</button></section></div></section>`;
+  return `<section class="page"><button class="back-link" data-page="profile">${icon('arrow')} Kembali ke profil</button><div class="page-header"><div><span class="eyebrow">Pusat Bantuan</span><h1>Pusat Bantuan</h1><p>Panduan menggunakan MyKandang dan bantuan untuk akunmu.</p></div></div><div class="checkout-stack" style="max-width:760px"><section class="panel"><h3>Cara menggunakan MyKandang</h3><div class="help-entry"><strong>Mencari dan membandingkan hewan</strong><p class="subtle small">Gunakan kategori, pencarian, dan filter. Tambahkan maksimal tiga hewan ke perbandingan untuk melihat datanya berdampingan.</p></div><div class="help-entry"><strong>Pemesanan dan serah-terima</strong><p class="subtle small">Pilih kurir atau ambil di kandang, lalu atur jadwal serah-terima.</p></div><button class="button button-secondary" data-action="chat">Hubungi bantuan MyKandang ${icon('message',14)}</button></section></div></section>`;
+}
+
+function renderPrivacy() {
+  return `<section class="page"><button class="back-link" data-page="profile">${icon('arrow')} Kembali ke profil</button><div class="page-header"><div><span class="eyebrow">Pengaturan Akun</span><h1>Kebijakan Privasi</h1><p>Ringkasan penggunaan data di MyKandang.</p></div></div><div class="checkout-stack" style="max-width:760px"><section class="panel"><h3>Data akun dan pesanan</h3><p class="subtle">Informasi profil, kontak, dan alamat digunakan untuk mengelola akun serta pesanan. Riwayat transaksi, hewan tersimpan, dan notifikasi mendukung fitur yang kamu gunakan.</p><p class="subtle">Kamu dapat memperbarui informasi profil melalui tombol Ubah, dan mengelola alamat dari menu Alamat Saya.</p></section></div></section>`;
 }
 
 

@@ -217,6 +217,9 @@ h3 { font-size: 16px; margin-bottom: 8px; }
 .profile-identity small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
 .detail-actions { display: flex; gap: 9px; margin-top: 17px; }
 .detail-actions .button:first-child { flex: 1; }
+.detail-contact-actions { display: flex; justify-content: center; width: 100%; margin: 28px auto 8px; }
+.detail-contact-actions .button { width: min(100%, 200px); min-height: 42px; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; }
+.detail-contact-actions .button-secondary { border: 2px solid var(--green-dark); background: transparent; color: var(--green-dark); }
 
 /* Compare */
 .compare-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: white; }
@@ -496,7 +499,7 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
   .top-actions .button { min-height: 36px; padding: 0 12px; font-size: 11px; }
   .avatar-button { width: 36px; height: 36px; }
   main { width: calc(100% - 32px); min-height: calc(100vh - 133px); }
-  .mobile-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; min-height: 67px; padding: 7px 12px max(7px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,1fr); background: rgba(255,255,255,.97); border-top: 1px solid #e9ede5; backdrop-filter: blur(15px); }
+  .mobile-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; min-height: 67px; padding: 7px 12px max(7px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5,1fr); background: rgba(255,255,255,.97); border-top: 1px solid #e9ede5; backdrop-filter: blur(15px); }
   .mobile-nav button { border: 0; background: transparent; color: #879188; font-size: 9px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
   .mobile-nav button.active { color: var(--green-dark); }
   .mobile-nav svg { width: 19px; height: 19px; }
@@ -557,6 +560,8 @@ form[data-form="change-password"] .form-label { margin-bottom: 8px; }
   .detail-price { font-size: 23px; }
   .detail-actions { position: sticky; bottom: 73px; z-index: 12; background: rgba(247,248,242,.94); padding: 9px 0; margin: 13px 0 -7px; backdrop-filter: blur(10px); }
   .detail-actions .button { min-height: 45px; }
+  .detail-contact-actions { gap: 10px; margin-top: 20px; }
+  .detail-contact-actions .button { min-height: 54px; padding: 0 13px; font-size: 13px; }
   .compare-wrap { margin: 0 -2px; }
   .compare-table { min-width: 600px; }
   .compare-table th, .compare-table td { padding: 11px; }

@@ -136,13 +136,14 @@ const navItems = [
   { id: 'home', label: 'Beranda', icon: 'home' },
   { id: 'saved', label: 'Tersimpan', icon: 'heart' },
   { id: 'orders', label: 'Pesanan', icon: 'package' },
+  { id: 'messages', label: 'Chat', icon: 'message' },
   { id: 'profile', label: 'Profil', icon: 'user' },
 ];
-const primaryNavOrder = ['home', 'catalog', 'saved', 'orders', 'profile'];
+const primaryNavOrder = ['home', 'catalog', 'saved', 'orders', 'messages', 'profile'];
 
 function primaryNavSlideDirection(fromPage, toPage) {
   const pageAliases = {
-    addresses: 'profile', notifications: 'profile', messages: 'profile', admin: 'profile', security: 'profile', help: 'profile', privacy: 'profile',
+    addresses: 'profile', notifications: 'profile', admin: 'profile', security: 'profile', help: 'profile', privacy: 'profile',
     cart: 'orders', checkout: 'orders', 'order-detail': 'orders', review: 'orders',
     compare: 'home', detail: 'home', onboarding: 'home',
   };
@@ -169,7 +170,7 @@ function navActive(page) {
   if (page === 'catalog') return 'catalog';
   if (['detail','compare'].includes(page)) return 'home';
   if (page === 'checkout' || page === 'order-detail' || page === 'review') return 'orders';
-  if (['addresses','notifications','messages','admin','security','help','privacy'].includes(page)) return 'profile';
+  if (['addresses','notifications','admin','security','help','privacy'].includes(page)) return 'profile';
   return page;
 }
 
@@ -217,6 +218,17 @@ function render({ slideDirection = 0 } = {}) {
     admin: renderAdmin,
   };
   main.innerHTML = (pages[state.page] || renderHome)();
+  if (state.page === 'detail' && state.user?.role !== 'staff_admin') {
+    const item = animalById(state.currentAnimalId);
+    const reviewSection = main.querySelector('.page > .section');
+    if (item && reviewSection) {
+      main.querySelector('.detail-summary > [data-action="chat"]')?.remove();
+      const contactActions = document.createElement('div');
+      contactActions.className = 'detail-contact-actions';
+      contactActions.innerHTML = `<button type="button" class="button button-secondary" data-action="chat" data-chat-context="animal">${icon('message',19)} Chat Penjual</button>`;
+      reviewSection.after(contactActions);
+    }
+  }
   const checkoutButton=main.querySelector('[data-cart-checkout]');
   checkoutButton?.addEventListener('click',event=>{
     event.preventDefault();
@@ -962,6 +974,18 @@ document.addEventListener('click', async event => {
   if (pageTarget) {
     event.preventDefault();
     const page=pageTarget.dataset.page, id=pageTarget.dataset.id;
+    if (page==='messages') {
+      if (!state.user) { state.pendingAuthAction={type:'chat'};openAuthModal();return; }
+      if (state.user.role==='staff_admin') {
+        try { await loadAdmin();setPage('admin',{}, {scrollTarget:'admin-conversations'}); }
+        catch(error) { showToast(error.message); }
+        return;
+      }
+      setPage('messages',{}, {slideDirection:primaryNavSlideDirection(state.page,'messages')});
+      try { const chat=await api('/chat');renderChatModal(chat); }
+      catch(error) { showToast(error.message); }
+      return;
+    }
     if (page==='detail') {
       state.fromPage=state.page==='checkout'&&state.checkoutReturnPage==='detail'?state.checkoutReturnFrom:state.page==='saved'?'saved':state.page==='home'?'home':'catalog';
       if(id){try{state.animalReviews=await api(`/hewan/${id}/ulasan`);}catch{state.animalReviews=[];}}

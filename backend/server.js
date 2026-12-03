@@ -158,7 +158,13 @@ function parseHandoffSchedule(value) {
   return date.toISOString();
 }
 
+function normalizedAnimalStatus(stock, status) {
+  if (status === 'Terjual') return 'Terjual';
+  return Number(stock) > 0 ? 'Tersedia' : 'Habis';
+}
+
 function publicAnimal(row) {
+  const status = normalizedAnimalStatus(row.stok, row.status);
   return {
     id: row.id_hewan,
     id_kategori: row.id_kategori,
@@ -173,9 +179,9 @@ function publicAnimal(row) {
     health: row.kondisi_kesehatan || 'Belum dicantumkan',
     price: Number(row.harga),
     stockCount: Number(row.stok),
-    stock: row.stok > 0 && !['Terjual', 'Habis'].includes(row.status) ? 'Tersedia' : row.status === 'Terjual' ? 'Terjual' : 'Habis',
+    stock: status,
     description: row.deskripsi || '',
-    status: row.status,
+    status,
     images: row.images || [],
     rating: row.rating == null ? null : Number(row.rating),
     reviews: Number(row.review_count || 0),
@@ -593,7 +599,7 @@ app.post('/api/admin/hewan', requireUser, requireAdmin, asyncRoute(async (req, r
     await client.query('BEGIN');
     const values=[idKategori,nama,data.jenis||null,data.ras||null,data.jenis_kelamin||null,
       parseNumber(data.berat,'Berat',{min:0,optional:true}),parseNumber(data.umur,'Umur',{min:0,integer:true,optional:true}),
-      data.kondisi_kesehatan||null,harga,stok,data.deskripsi||null,stok===0?(data.status==='Terjual'?'Terjual':'Habis'):(data.status||'Tersedia')];
+      data.kondisi_kesehatan||null,harga,stok,data.deskripsi||null,normalizedAnimalStatus(stok,data.status)];
     const result=await client.query(
       `INSERT INTO hewan (id_kategori,nama,jenis,ras,jenis_kelamin,berat,umur,kondisi_kesehatan,harga,stok,deskripsi,status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id_hewan`,values
@@ -620,7 +626,7 @@ app.patch('/api/admin/hewan/:id', requireUser, requireAdmin, asyncRoute(async (r
     await client.query('BEGIN');
     const values=[idKategori,nama,data.jenis||null,data.ras||null,data.jenis_kelamin||null,
       parseNumber(data.berat,'Berat',{min:0,optional:true}),parseNumber(data.umur,'Umur',{min:0,integer:true,optional:true}),
-      data.kondisi_kesehatan||null,harga,stok,data.deskripsi||null,stok===0?(data.status==='Terjual'?'Terjual':'Habis'):(data.status||'Tersedia')];
+      data.kondisi_kesehatan||null,harga,stok,data.deskripsi||null,normalizedAnimalStatus(stok,data.status)];
     const result=await client.query(
       `UPDATE hewan SET id_kategori=$1,nama=$2,jenis=$3,ras=$4,jenis_kelamin=$5,berat=$6,umur=$7,
        kondisi_kesehatan=$8,harga=$9,stok=$10,deskripsi=$11,status=$12 WHERE id_hewan=$13 RETURNING id_hewan`,
@@ -760,7 +766,7 @@ app.post('/api/keranjang', requireUser, asyncRoute(async (req, res) => {
       `SELECT COALESCE(dc.jumlah,0) AS jumlah FROM detail_keranjang dc WHERE dc.id_keranjang=$1 AND dc.id_hewan=$2`,
       [cartId, req.body.id_hewan]
     );
-    if (['Terjual','Habis'].includes(animal.rows[0].status) || Number(animal.rows[0].stok) < Number(current.rows[0]?.jumlah || 0) + quantity) { await client.query('ROLLBACK'); return fail(res, 409, 'Stok hewan tidak mencukupi.'); }
+    if (animal.rows[0].status === 'Terjual' || Number(animal.rows[0].stok) < Number(current.rows[0]?.jumlah || 0) + quantity) { await client.query('ROLLBACK'); return fail(res, 409, 'Stok hewan tidak mencukupi.'); }
     await client.query(
       `INSERT INTO detail_keranjang (id_keranjang,id_hewan,jumlah) VALUES ($1,$2,$3)
        ON CONFLICT (id_keranjang,id_hewan) DO UPDATE SET jumlah=detail_keranjang.jumlah+EXCLUDED.jumlah`,
@@ -781,7 +787,7 @@ app.patch('/api/keranjang/:id', requireUser, asyncRoute(async (req, res) => {
     const result = await client.query(
       `UPDATE detail_keranjang dc SET jumlah=$1 FROM hewan h
        WHERE dc.id_keranjang=$2 AND dc.id_hewan=$3 AND h.id_hewan=dc.id_hewan
-         AND h.stok >= $1 AND COALESCE(h.status,'') NOT IN ('Terjual','Habis')
+         AND h.stok >= $1 AND COALESCE(h.status,'') <> 'Terjual'
        RETURNING dc.id_hewan,dc.jumlah`,
       [quantity, cartId, req.params.id]
     );
@@ -837,7 +843,7 @@ app.post('/api/pesanan', requireUser, asyncRoute(async (req, res) => {
     const normalized = items.map(item => {
       const animal = byId.get(String(item.id_hewan));
       const quantity = parseNumber(item.kuantitas, 'Kuantitas', { min: 1, integer: true });
-      if (['Terjual','Habis'].includes(animal.status) || animal.stok < quantity) throw Object.assign(new Error('Stok hewan tidak mencukupi.'), { status: 409 });
+      if (animal.status === 'Terjual' || animal.stok < quantity) throw Object.assign(new Error('Stok hewan tidak mencukupi.'), { status: 409 });
       const price = Number(animal.harga);
       if (price <= 0) throw Object.assign(new Error('Harga hewan belum diatur oleh admin.'), { status: 409 });
       total += price * quantity;
@@ -858,7 +864,7 @@ app.post('/api/pesanan', requireUser, asyncRoute(async (req, res) => {
     await client.query("INSERT INTO pembayaran (id_pesanan,jumlah,status) VALUES ($1,$2,'Belum Dibayar')", [order.rows[0].id_pesanan,total]);
     for (const item of normalized) {
       const nextStock = item.stock - item.quantity;
-      await client.query('UPDATE hewan SET stok=$1,status=CASE WHEN $1=0 THEN \'Habis\' ELSE status END WHERE id_hewan=$2', [nextStock,item.id]);
+      await client.query("UPDATE hewan SET stok=$1,status=CASE WHEN $1=0 THEN 'Habis' WHEN status='Habis' THEN 'Tersedia' ELSE status END WHERE id_hewan=$2", [nextStock,item.id]);
     }
     await client.query("UPDATE keranjang SET status='Checkout' WHERE id_pengguna=$1 AND COALESCE(status,'Aktif')='Aktif'", [req.user.id_pengguna]);
     await client.query('COMMIT');

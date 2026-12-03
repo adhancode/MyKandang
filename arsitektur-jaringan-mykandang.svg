@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1530" viewBox="0 0 1800 1530" role="img" aria-labelledby="title desc">
+  <title id="title">Arsitektur Jaringan MyKandang</title>
+  <desc id="desc">Diagram koneksi perangkat pengguna melalui HTTPS ke Vercel, backend Node.js dan Express, PostgreSQL, serta Supabase Storage. GitHub memasok kode untuk deployment dan environment variables mengonfigurasi aplikasi.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M1 1 L10 6 L1 11 Z" fill="#263a32" />
+    </marker>
+    <style>
+      .bg { fill: #fff; }
+      .group { fill: #fbfcfb; stroke: #263a32; stroke-width: 2.4; }
+      .box { fill: #fff; stroke: #263a32; stroke-width: 2.3; }
+      .soft { fill: #f2f7f4; stroke: #263a32; stroke-width: 2.3; }
+      .line { fill: none; stroke: #263a32; stroke-width: 2.5; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .oneway { fill: none; stroke: #263a32; stroke-width: 2.5; marker-end: url(#arrow); }
+      .plain { fill: none; stroke: #263a32; stroke-width: 2.5; }
+      .deploy { fill: none; stroke: #52685e; stroke-width: 2.5; stroke-dasharray: 10 8; marker-end: url(#arrow); }
+      .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #1f382e; letter-spacing: .4px; }
+      .subtitle { font: 20px 'Segoe UI', Arial, sans-serif; fill: #4a5b53; }
+      .groupTitle { font: 700 21px 'Segoe UI', Arial, sans-serif; fill: #263a32; letter-spacing: .5px; }
+      .label { font: 600 22px 'Segoe UI', Arial, sans-serif; fill: #263a32; }
+      .body { font: 19px 'Segoe UI', Arial, sans-serif; fill: #36483f; }
+      .small { font: 16px 'Segoe UI', Arial, sans-serif; fill: #47574f; }
+      .diamond { fill: #fff; stroke: #263a32; stroke-width: 2.3; }
+      .cylinder { fill: #fff; stroke: #263a32; stroke-width: 2.3; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1800" height="1530" />
+  <text class="title" x="900" y="42" text-anchor="middle">ARSITEKTUR JARINGAN MYKANDANG</text>
+  <text class="subtitle" x="900" y="72" text-anchor="middle">Jalur akses aplikasi, deployment, database, dan penyimpanan foto</text>
+
+  <!-- Perangkat pengguna -->
+  <rect class="group" x="210" y="95" width="1350" height="170" rx="3" />
+  <text class="groupTitle" x="885" y="126" text-anchor="middle">PERANGKAT PENGGUNA</text>
+  <rect class="box" x="285" y="148" width="510" height="85" rx="3" />
+  <text class="label" x="540" y="183" text-anchor="middle">Staff Admin</text>
+  <text class="body" x="540" y="211" text-anchor="middle">Laptop atau smartphone · browser</text>
+  <rect class="box" x="975" y="148" width="510" height="85" rx="3" />
+  <text class="label" x="1230" y="183" text-anchor="middle">Pelanggan / Pengguna</text>
+  <text class="body" x="1230" y="211" text-anchor="middle">Laptop atau smartphone · browser</text>
+
+  <!-- Jalur HTTPS ke internet -->
+  <path class="line" d="M540 233 V275" />
+  <path class="line" d="M1230 233 V275" />
+  <polygon class="diamond" points="540,285 645,325 540,365 435,325" />
+  <text class="body" x="540" y="332" text-anchor="middle">HTTPS</text>
+  <polygon class="diamond" points="1230,285 1335,325 1230,365 1125,325" />
+  <text class="body" x="1230" y="332" text-anchor="middle">HTTPS</text>
+  <path class="oneway" d="M540 365 V399 H790 V420" />
+  <path class="oneway" d="M1230 365 V399 H950 V420" />
+  <rect class="soft" x="630" y="430" width="480" height="95" rx="3" />
+  <text class="label" x="870" y="469" text-anchor="middle">Internet</text>
+  <text class="body" x="870" y="499" text-anchor="middle">HTTPS · TCP port 443</text>
+
+  <!-- Sumber kode -->
+  <rect class="box" x="1190" y="430" width="420" height="95" rx="3" />
+  <text class="label" x="1400" y="469" text-anchor="middle">GitHub Repository</text>
+  <text class="body" x="1400" y="499" text-anchor="middle">Penyimpanan kode program</text>
+
+  <!-- Batas layanan hosting aplikasi -->
+  <rect class="group" x="210" y="625" width="1350" height="500" rx="3" />
+  <text class="groupTitle" x="238" y="659">HOSTING APLIKASI · VERCEL</text>
+
+  <!-- HTTPS menuju hosting -->
+  <path class="oneway" d="M870 525 V531" />
+  <polygon class="diamond" points="870,541 975,582 870,623 765,582" />
+  <text class="body" x="870" y="589" text-anchor="middle">HTTPS</text>
+  <path class="oneway" d="M870 623 V640" />
+  <rect class="soft" x="580" y="650" width="580" height="88" rx="3" />
+  <text class="label" x="870" y="686" text-anchor="middle">Vercel Cloud Hosting</text>
+  <text class="body" x="870" y="715" text-anchor="middle">Entry point deployment: server.js</text>
+
+  <!-- GitHub deploys to Vercel -->
+  <path class="deploy" d="M1400 525 V700 H1160" />
+  <text class="small" x="1330" y="681" text-anchor="middle">kode &amp; deployment</text>
+
+  <!-- Express app -->
+  <path class="oneway" d="M870 738 V825" />
+  <text class="small" x="916" y="793">Menjalankan aplikasi</text>
+  <rect class="box" x="470" y="835" width="650" height="145" rx="3" />
+  <text class="label" x="795" y="875" text-anchor="middle">Node.js + Express.js</text>
+  <text class="body" x="795" y="908" text-anchor="middle">Frontend statis (public/) + REST API (/api/*)</text>
+  <text class="body" x="795" y="938" text-anchor="middle">Autentikasi · aturan aplikasi · endpoint admin</text>
+  <text class="small" x="795" y="963" text-anchor="middle">backend/server.js</text>
+
+  <!-- Konfigurasi produksi -->
+  <rect class="box" x="1200" y="805" width="300" height="215" rx="3" />
+  <text class="label" x="1350" y="840" text-anchor="middle">Environment Variables</text>
+  <text class="small" x="1225" y="869">Production · Vercel Settings</text>
+  <text class="body" x="1225" y="900">DATABASE_URL</text>
+  <text class="body" x="1225" y="927">AUTH_SECRET</text>
+  <text class="body" x="1225" y="954">SUPABASE_URL</text>
+  <text class="body" x="1225" y="981">SUPABASE_SECRET_KEY</text>
+  <path class="deploy" d="M1200 915 H1120" />
+  <text class="small" x="1160" y="897" text-anchor="middle">konfigurasi</text>
+
+  <!-- Data services background -->
+  <rect class="group" x="260" y="1180" width="1230" height="270" rx="3" />
+  <text class="groupTitle" x="288" y="1214">LAYANAN DATA</text>
+
+  <!-- Koneksi aplikasi ke penyimpanan data -->
+  <path class="line" d="M680 980 V1025 H550 V1043" />
+  <polygon class="diamond" points="550,1054 665,1099 550,1144 435,1099" />
+  <text class="body" x="550" y="1093" text-anchor="middle">Koneksi</text>
+  <text class="small" x="550" y="1116" text-anchor="middle">PostgreSQL</text>
+  <path class="oneway" d="M550 1144 V1216" />
+
+  <path class="line" d="M960 980 V1025 H1090 V1043" />
+  <polygon class="diamond" points="1090,1054 1205,1099 1090,1144 975,1099" />
+  <text class="body" x="1090" y="1093" text-anchor="middle">Upload foto</text>
+  <text class="small" x="1090" y="1116" text-anchor="middle">melalui HTTPS</text>
+  <path class="oneway" d="M1090 1144 V1216" />
+
+  <!-- PostgreSQL cylinder -->
+  <path class="cylinder" d="M345 1260 V1368 C345 1387 440 1402 560 1402 C680 1402 775 1387 775 1368 V1260 Z" />
+  <ellipse class="cylinder" cx="560" cy="1260" rx="215" ry="32" />
+  <path d="M345 1260 C345 1278 440 1292 560 1292 C680 1292 775 1278 775 1260" fill="none" stroke="#263a32" stroke-width="2.1" />
+  <text class="label" x="560" y="1327" text-anchor="middle">PostgreSQL Database</text>
+  <text class="body" x="560" y="1357" text-anchor="middle">Database MyKandang</text>
+  <text class="small" x="560" y="1382" text-anchor="middle">Penyedia dikonfigurasi lewat DATABASE_URL</text>
+
+  <!-- Supabase Storage cylinder -->
+  <path class="cylinder" d="M885 1260 V1368 C885 1387 980 1402 1100 1402 C1220 1402 1315 1387 1315 1368 V1260 Z" />
+  <ellipse class="cylinder" cx="1100" cy="1260" rx="215" ry="32" />
+  <path d="M885 1260 C885 1278 980 1292 1100 1292 C1220 1292 1315 1278 1315 1260" fill="none" stroke="#263a32" stroke-width="2.1" />
+  <text class="label" x="1100" y="1327" text-anchor="middle">Supabase Storage</text>
+  <text class="body" x="1100" y="1357" text-anchor="middle">Bucket: hewan</text>
+  <text class="small" x="1100" y="1382" text-anchor="middle">Foto disajikan melalui URL publik</text>
+
+  <!-- Browser membuka URL foto publik langsung -->
+  <path class="plain" d="M1315 1325 H1670 V865" />
+  <path class="oneway" d="M1670 690 V320 H1560 V190" />
+  <polygon class="diamond" points="1670,690 1770,777 1670,865 1570,777" />
+  <text class="small" x="1670" y="758" text-anchor="middle">Akses foto</text>
+  <text class="small" x="1670" y="779" text-anchor="middle">dari URL</text>
+  <text class="small" x="1670" y="800" text-anchor="middle">publik</text>
+
+  <!-- Catatan dan legenda -->
+  <line x1="260" y1="1480" x2="330" y2="1480" stroke="#52685e" stroke-width="2.5" stroke-dasharray="10 8" />
+  <text class="small" x="342" y="1486">Deployment / konfigurasi</text>
+  <text class="body" x="900" y="1512" text-anchor="middle">Catatan: pembayaran aplikasi masih simulasi, belum terhubung ke gateway bank atau e-wallet.</text>
+</svg>

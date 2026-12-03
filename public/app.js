@@ -450,7 +450,13 @@ function renderCheckout() {
   const items = state.checkoutItems.map(line=>{
     const id=Number(line.id_hewan);
     const animal=animalById(id)||state.cart.find(item=>Number(item.id??item.id_hewan)===id);
-    return animal?{...animal,id:animal.id??id,jumlah:line.kuantitas}:null;
+    return animal?{
+      id:animal.id??id,
+      name:animal.name,
+      kind:animal.kind,
+      price:animal.price,
+      jumlah:line.kuantitas,
+    }:null;
   }).filter(Boolean);
   if (!items.length) return renderCart();
   const returnToAnimal=state.checkoutReturnPage==='detail';

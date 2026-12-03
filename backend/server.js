@@ -1017,6 +1017,25 @@ app.post('/api/chat/context', requireUser, asyncRoute(async (req, res) => {
   res.json(await loadSupportChat(req.user.id_pengguna,Number(result.rows[0].id_chat)));
 }));
 
+app.get('/api/chat/riwayat', requireUser, asyncRoute(async (req, res) => {
+  await ensureFeatureSchema();
+  const result=await db.query(
+    `SELECT c.id_chat,c.status,c.tanggal_dibuat,
+      CASE WHEN h.id_hewan IS NULL THEN NULL ELSE json_build_object(
+        'id_hewan',h.id_hewan,'nama',h.nama,'jenis',h.jenis,'harga',h.harga,
+        'foto_url',(SELECT g.url FROM gambar_hewan g WHERE g.id_hewan=h.id_hewan ORDER BY g.gambar_utama DESC,g.id_gambar LIMIT 1)
+      ) END AS hewan,
+      (SELECT json_build_object('isi_pesan',m.isi_pesan,'waktu_kirim',m.waktu_kirim,'id_pengirim',m.id_pengirim)
+       FROM pesan_chat m WHERE m.id_chat=c.id_chat ORDER BY m.waktu_kirim DESC,m.id_pesan DESC LIMIT 1) AS pesan_terakhir,
+      (SELECT COUNT(*)::int FROM pesan_chat m WHERE m.id_chat=c.id_chat AND m.id_pengirim<>$1 AND m.status_baca='Belum Dibaca') AS belum_dibaca
+     FROM chat c LEFT JOIN hewan h ON h.id_hewan=c.id_hewan
+     WHERE c.id_pengguna=$1
+     ORDER BY COALESCE((SELECT MAX(m.waktu_kirim) FROM pesan_chat m WHERE m.id_chat=c.id_chat),c.tanggal_dibuat) DESC,c.id_chat DESC`,
+    [req.user.id_pengguna]
+  );
+  res.json(result.rows);
+}));
+
 app.get('/api/chat', requireUser, asyncRoute(async (req, res) => {
   await ensureFeatureSchema();
   const chatId=req.query.id_chat?parseNumber(req.query.id_chat,'Percakapan',{min:1,integer:true}):null;

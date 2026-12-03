@@ -86,6 +86,7 @@ const state = {
   checkoutReturnPage: 'cart',
   checkoutReturnFrom: 'catalog',
   addresses: [],
+  supportChats: [],
   notifications: [],
   unreadNotifications: 0,
   currentAddressReturnPage: 'addresses',
@@ -571,7 +572,17 @@ function renderNotifications() {
 
 function renderMessages() {
   if(!state.user)return `<section class="page">${authRequired('Masuk untuk melihat pesan')}</section>`;
-  return `<section class="page"><div class="page-header"><div><span class="eyebrow">Percakapan</span><h1>Pesan</h1><p>Hubungi tim bantuan MyKandang tentang pesanan atau katalog.</p></div><button class="button button-secondary button-small" data-action="chat">Chat MyKandang</button></div><div class="empty-state"><div class="empty-illustration">💬</div><h3>Butuh bantuan?</h3><p>Mulai percakapan dengan tim MyKandang.</p><button class="button" data-action="chat">Mulai chat ${icon('message',14)}</button></div></section>`;
+  const chats=state.supportChats||[];
+  return `<section class="page"><div class="page-header"><div><span class="eyebrow">Percakapan</span><h1>Pesan</h1><p>Riwayat chat dengan tim MyKandang dan chat terkait hewan.</p></div><button class="button button-secondary button-small" data-action="chat">Chat MyKandang</button></div>${chats.length?`<div class="support-chat-list">${chats.map(chat=>{
+    const animal=chat.hewan;
+    const last=chat.pesan_terakhir;
+    const title=animal?.nama||'Chat MyKandang';
+    const preview=last?.isi_pesan||'Belum ada pesan';
+    const timestamp=last?.waktu_kirim||chat.tanggal_dibuat;
+    const image=animal?.foto_url?`<img src="${escapeHtml(animal.foto_url)}" alt="" />`:'<span>💬</span>';
+    const unread=Number(chat.belum_dibaca||0);
+    return `<button class="panel support-chat-card" type="button" data-action="open-chat" data-id="${chat.id_chat}"><span class="support-chat-avatar">${image}</span><span class="support-chat-copy"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(preview)}</small><time>${timestamp?new Date(timestamp).toLocaleString('id-ID'):''}</time></span>${unread?`<span class="support-chat-unread">${unread}</span>`:icon('chevron',16)}</button>`;
+  }).join('')}</div>`:`<div class="empty-state"><div class="empty-illustration">💬</div><h3>Butuh bantuan?</h3><p>Mulai percakapan dengan tim MyKandang.</p><button class="button" data-action="chat">Mulai chat ${icon('message',14)}</button></div>`}</section>`;
 }
 
 async function loadAdmin() {
@@ -954,7 +965,12 @@ async function sendChat(text, chatId=null) {
   if (!state.user) { openAuthModal(); return; }
   try {
     if (state.user.role==='staff_admin' && chatId) { await api(`/admin/chat/${chatId}/pesan`,{method:'POST',body:JSON.stringify({isi_pesan:text})}); const chat=await api(`/admin/chat/${chatId}`); renderChatModal(chat,true); }
-    else { await api('/chat/pesan',{method:'POST',body:JSON.stringify({isi_pesan:text,id_chat:chatId||undefined})}); const chat=await api(chatId?`/chat?id_chat=${encodeURIComponent(chatId)}`:'/chat'); renderChatModal(chat); }
+    else {
+      await api('/chat/pesan',{method:'POST',body:JSON.stringify({isi_pesan:text,id_chat:chatId||undefined})});
+      const chat=await api(chatId?`/chat?id_chat=${encodeURIComponent(chatId)}`:'/chat');
+      try { state.supportChats=await api('/chat/riwayat'); if(state.page==='messages')render(); } catch {}
+      renderChatModal(chat);
+    }
   }
   catch(error) { showToast(error.message); }
 }
@@ -987,8 +1003,10 @@ document.addEventListener('click', async event => {
         catch(error) { showToast(error.message); }
         return;
       }
-      setPage('messages',{}, {slideDirection:primaryNavSlideDirection(state.page,'messages')});
-      try { const chat=await api('/chat');renderChatModal(chat); }
+      try {
+        state.supportChats=await api('/chat/riwayat');
+        setPage('messages',{}, {slideDirection:primaryNavSlideDirection(state.page,'messages')});
+      }
       catch(error) { showToast(error.message); }
       return;
     }
@@ -1055,7 +1073,7 @@ document.addEventListener('click', async event => {
         if(state.user?.role==='staff_admin'){
           await loadAdmin();const chat=await api(`/admin/chat/${data.id_chat}`);setPage('admin',{}, {scrollTarget:'admin-conversations'});renderChatModal(chat,true);return;
         }
-        renderChatModal(await api('/chat'));return;
+        renderChatModal(await api(`/chat?id_chat=${encodeURIComponent(data.id_chat)}`));return;
       }catch(error){showToast(error.message);}
     }
     render();return;
@@ -1160,6 +1178,14 @@ document.addEventListener('click', async event => {
     try { const chat=animalId?await api('/chat/context',{method:'POST',body:JSON.stringify({id_hewan:animalId})}):await api('/chat');renderChatModal(chat); } catch(error) { showToast(error.message); }
     return;
   }
+  if (action==='open-chat') {
+    try {
+      const chat=await api(`/chat?id_chat=${encodeURIComponent(id)}`);
+      try { state.supportChats=await api('/chat/riwayat'); render(); } catch {}
+      renderChatModal(chat);
+    } catch(error) { showToast(error.message); }
+    return;
+  }
   if (action==='place-order') { await placeOrder(); return; }
   if (action==='cancel-order') { openModal('Batalkan pesanan?','Pilih alasan pembatalan.',`<label class="field-group"><span class="form-label">Alasan pembatalan</span><select class="field" id="cancel-reason" required><option value="">Pilih alasan</option><option>Berubah pikiran</option><option>Jadwal serah-terima tidak cocok</option><option>Alamat atau metode serah-terima keliru</option><option>Jadwal serah-terima perlu diubah</option><option>Menemukan pilihan lain</option><option>Lainnya</option></select></label><label class="field-group"><span class="form-label">Catatan tambahan <small>(opsional)</small></span><textarea class="field" id="cancel-reason-detail" maxlength="400" placeholder="Tambahkan keterangan"></textarea></label><div class="modal-footer" style="padding:17px 0 0;margin-top:17px"><button class="button button-secondary" data-action="close-modal">Kembali</button><div class="right"><button class="button button-danger" data-action="confirm-cancel" data-id="${id}">Batalkan</button></div></div>`); return; }
   if (action==='confirm-cancel') { const reason=document.getElementById('cancel-reason')?.value||''; if(!reason){showToast('Pilih alasan pembatalan terlebih dahulu.');return;}const detail=document.getElementById('cancel-reason-detail')?.value.trim();closeModal();await cancelOrder(id,detail?`${reason}: ${detail}`:reason);return; }
@@ -1201,7 +1227,7 @@ document.addEventListener('click', async event => {
   if (action==='edit-profile') { renderProfileEditModal(); return; }
   if (action==='logout') {
     try { await api('/auth/logout',{method:'POST'}); } catch {}
-    state.token='';state.user=null;state.profile=null;state.saved.clear();state.cart=[];state.orders=[];state.addresses=[];state.notifications=[];state.unreadNotifications=0;state.currentOrder=null;sessionStorage.removeItem('mykandang-token');render();showToast('Kamu sudah keluar.');return;
+    state.token='';state.user=null;state.profile=null;state.saved.clear();state.cart=[];state.orders=[];state.addresses=[];state.supportChats=[];state.notifications=[];state.unreadNotifications=0;state.currentOrder=null;sessionStorage.removeItem('mykandang-token');render();showToast('Kamu sudah keluar.');return;
   }
   if (action==='open-search') { setPage('catalog'); document.querySelector('.catalog-search input')?.focus(); return; }
 });

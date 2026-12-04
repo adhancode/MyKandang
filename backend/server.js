@@ -943,7 +943,7 @@ app.patch('/api/pesanan/:id/selesai', requireUser, asyncRoute(async (req, res) =
     );
     const order = found.rows[0];
     if (!order) { await client.query('ROLLBACK'); return fail(res,404,'Pesanan tidak ditemukan.'); }
-    if (order.status_pesanan !== 'Diproses') { await client.query('ROLLBACK'); return fail(res,409,'Pesanan hanya dapat diselesaikan setelah mulai diproses.'); }
+    if (!['Pending','Diproses'].includes(order.status_pesanan)) { await client.query('ROLLBACK'); return fail(res,409,'Pesanan ini tidak dapat diselesaikan dari status saat ini.'); }
     if (order.status_pembayaran !== 'Berhasil') { await client.query('ROLLBACK'); return fail(res,409,'Pesanan hanya dapat diselesaikan setelah pembayaran berhasil.'); }
     await client.query("UPDATE pesanan SET status_pesanan='Selesai' WHERE id_pesanan=$1",[order.id_pesanan]);
     await createOptionalNotification(client,req.user.id_pengguna,'Pesanan selesai',`Kamu telah menyelesaikan pesanan #${order.id_pesanan}.`,'order',{id_pesanan:order.id_pesanan});

@@ -43,7 +43,7 @@ Endpoint upload foto hewan menyimpan berkas ke Supabase Storage, bukan ke filesy
 - Daftar, login, profil, dan role akun: `pengguna`.
 - Wishlist: `wishlist`.
 - Keranjang dan checkout dengan validasi stok: `keranjang`, `detail_keranjang`.
-- Pesanan, item pesanan, pembatalan, konfirmasi selesai oleh pembeli saat pesanan diproses, dan stok: `pesanan`, `detail_pesanan`.
+- Pesanan, item pesanan, pembatalan, konfirmasi selesai oleh pembeli pada pesanan aktif yang sudah dibayar, dan stok: `pesanan`, `detail_pesanan`.
 - Pembayaran otomatis: pesanan langsung ditandai berhasil tanpa membuat Virtual Account atau mengirim transaksi ke bank.
 - Ulasan rating dan komentar: `ulasan`. Ulasan hanya dapat dikirim untuk item pada pesanan selesai.
 - Pesan pengguna dan balasan admin, termasuk status baca: `chat`, `pesan_chat`.

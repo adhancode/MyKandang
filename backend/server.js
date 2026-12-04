@@ -930,6 +930,29 @@ app.patch('/api/pesanan/:id/batal', requireUser, asyncRoute(async (req, res) => 
   finally { client.release(); }
 }));
 
+app.patch('/api/pesanan/:id/selesai', requireUser, asyncRoute(async (req, res) => {
+  await ensureFeatureSchema();
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      `SELECT p.id_pesanan,p.status_pesanan,pb.status AS status_pembayaran
+       FROM pesanan p JOIN pembayaran pb ON pb.id_pesanan=p.id_pesanan
+       WHERE p.id_pesanan=$1 AND p.id_pengguna=$2 FOR UPDATE OF p,pb`,
+      [req.params.id,req.user.id_pengguna]
+    );
+    const order = found.rows[0];
+    if (!order) { await client.query('ROLLBACK'); return fail(res,404,'Pesanan tidak ditemukan.'); }
+    if (order.status_pesanan !== 'Diproses') { await client.query('ROLLBACK'); return fail(res,409,'Pesanan hanya dapat diselesaikan setelah mulai diproses.'); }
+    if (order.status_pembayaran !== 'Berhasil') { await client.query('ROLLBACK'); return fail(res,409,'Pesanan hanya dapat diselesaikan setelah pembayaran berhasil.'); }
+    await client.query("UPDATE pesanan SET status_pesanan='Selesai' WHERE id_pesanan=$1",[order.id_pesanan]);
+    await createOptionalNotification(client,req.user.id_pengguna,'Pesanan selesai',`Kamu telah menyelesaikan pesanan #${order.id_pesanan}.`,'order',{id_pesanan:order.id_pesanan});
+    await client.query('COMMIT');
+    res.json({status_pesanan:'Selesai',status_pembayaran:order.status_pembayaran});
+  } catch (error) { await client.query('ROLLBACK'); throw error; }
+  finally { client.release(); }
+}));
+
 app.post('/api/pesanan/:id/pembayaran', requireUser, asyncRoute(async (req, res) => {
   const metode=req.body?.metode;
   const supportedMethods=[
